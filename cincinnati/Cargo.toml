@@ -17,7 +17,15 @@ prometheus = "0.13"
 protobuf = "2.20.0"
 quay = { path = "../quay" }
 regex = "^1.11.1"
-reqwest = { version = "^0.12", features = ["gzip", "rustls-tls-native-roots", "native-tls"] }
+# Do not add `default-features = false` here or in any other member's reqwest
+# declaration: reqwest's default `default-tls` feature is what selects the
+# system OpenSSL backend, and most ClientBuilder call sites in this workspace
+# rely on it rather than calling .use_native_tls() explicitly. The `native-tls`
+# feature below is what exposes use_native_tls() and Certificate::from_pem for
+# the two scraper plugins that do configure TLS by hand.
+# Do not re-add a rustls feature either: rustls pulls in ring, whose bundled
+# crypto is not an attested FIPS-certified module, and check-payload flags it.
+reqwest = { version = "^0.12", features = ["gzip", "native-tls"] }
 serde = "1.0.189"
 serde_derive = "1.0.70"
 serde_json = "^1.0.109"
