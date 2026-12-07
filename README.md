@@ -19,7 +19,17 @@ See the details about [pushing images to the above repo](./docs/developer/push-t
 ```console
 cargo run --package graph-builder -- --service.address 0.0.0.0 --upstream.registry.url "${CINCINNATI_REGISTRY}" --upstream.registry.repository "${CINCINNATI_REPO}" &
 cargo run --package policy-engine -- --service.address 0.0.0.0 &
- curl -s 'Accept:application/json' http://localhost:8081/graph\?channel\=candidate-4.18 | jq
+```
+
+Once graph-builder has built its first graph, query policy-engine.
+
+```console
+curl -fsS -H 'Accept: application/json' 'http://localhost:8081/graph?channel=candidate-4.18' | jq
+```
+
+The example below shows one release and omits conditional edges.
+
+```json
 {
   "version": 1,
   "nodes": [
@@ -29,7 +39,6 @@ cargo run --package policy-engine -- --service.address 0.0.0.0 &
       "metadata": {
         "io.openshift.upgrades.graph.release.manifestref": "sha256:fdcb3da3a1086d664df31a1fa2a629c77780f844d458af956928cca297da343c",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.18,eus-4.18,fast-4.18,stable-4.18,candidate-4.19",
-        "io.openshift.upgrades.graph.previous.remove_regex": ".*|4[.]17[.].*|4[.](17[.](1[01]|0-.*|[0-9])|18.0-(ec[.].*|rc[.][0-3]))",
         "url": "https://access.redhat.com/errata/RHBA-2025:2229"
       }
     }
