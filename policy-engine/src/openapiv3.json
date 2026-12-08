@@ -260,10 +260,12 @@
             },
             "Edge": {
                 "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
                 "items": {
                     "type": "integer",
                     "format": "int32",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 2147483647
                 }
             },
