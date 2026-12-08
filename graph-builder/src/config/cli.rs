@@ -79,12 +79,19 @@ mod tests {
             cincinnati::plugins::internal::release_scrape_dockerv2::DEFAULT_SCRAPE_REPOSITORY
         );
 
-        let args = vec!["argv0", "--upstream.registry.repository", repo];
+        let args = vec![
+            "argv0",
+            "--upstream.registry.repository",
+            repo,
+            "--service.keep_manifestref",
+            "true",
+        ];
         let cli = CliOptions::from_iter_safe(args).unwrap();
         assert_eq!(cli.upstream_registry.repository, Some(repo.to_string()));
 
         settings.try_merge(cli).unwrap();
         assert_eq!(settings.repository, repo.to_string());
+        assert!(settings.keep_manifestref);
     }
 
     #[test]

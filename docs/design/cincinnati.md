@@ -239,7 +239,6 @@ Sample output:
     "payload": "quay.io/openshift-release-dev/ocp-release@sha256:e5a6e348721c38a78d9299284fbb5c60fb340135a86b674b038500bf190ad514",
     "metadata": {
       "io.openshift.upgrades.graph.release.channels": "candidate-4.2,fast-4.2,stable-4.2,fast-4.3",
-      "io.openshift.upgrades.graph.release.manifestref": "sha256:e5a6e348721c38a78d9299284fbb5c60fb340135a86b674b038500bf190ad514",
       "url": "https://access.redhat.com/errata/RHBA-2020:0107"
     }
   },
@@ -248,7 +247,6 @@ Sample output:
     "payload": "quay.io/openshift-release-dev/ocp-release@sha256:3fabe939da31f9a31f509251b9f73d321e367aba2d09ff392c2f452f6433a95a",
     "metadata": {
       "io.openshift.upgrades.graph.release.channels": "candidate-4.2,fast-4.2,stable-4.2",
-      "io.openshift.upgrades.graph.release.manifestref": "sha256:3fabe939da31f9a31f509251b9f73d321e367aba2d09ff392c2f452f6433a95a",
       "url": "https://access.redhat.com/errata/RHBA-2020:0066"
     }
   }

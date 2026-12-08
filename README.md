@@ -37,7 +37,6 @@ The example below shows one release and omits conditional edges.
       "version": "4.18.3",
       "payload": "quay.io/openshift-ota/openshift-cincinnati-test-public-manual@sha256:fdcb3da3a1086d664df31a1fa2a629c77780f844d458af956928cca297da343c",
       "metadata": {
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:fdcb3da3a1086d664df31a1fa2a629c77780f844d458af956928cca297da343c",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.18,eus-4.18,fast-4.18,stable-4.18,candidate-4.19",
         "url": "https://access.redhat.com/errata/RHBA-2025:2229"
       }

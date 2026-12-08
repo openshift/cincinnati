@@ -24,7 +24,10 @@ pub struct AppSettings {
     /// Required client parameters for the main service.
     pub mandatory_client_parameters: HashSet<String>,
 
-    /// Metadata key where to record the manifest-reference.
+    /// Retain the standard manifest digest key in graph responses when present.
+    pub keep_manifestref: bool,
+
+    /// Metadata key where the scraper writes the release manifest digest.
     #[default("io.openshift.upgrades.graph.release.manifestref")]
     pub manifestref_key: String,
 
