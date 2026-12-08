@@ -19,8 +19,8 @@ pub struct EdgeAddRemovePlugin {
     #[default(DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string())]
     pub remove_all_edges_value: String,
 
-    /// If true causes the removal of all processed metadata from the releases.
-    #[default(false)]
+    /// Remove consumed edge metadata from releases. Defaults to true.
+    #[default(true)]
     pub remove_consumed_metadata: bool,
 
     /// Include conditional edges to the graph
@@ -487,6 +487,7 @@ mod tests {
         let plugin = Box::new(EdgeAddRemovePlugin {
             key_prefix,
             remove_all_edges_value: DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string(),
+            remove_consumed_metadata: false,
 
             ..Default::default()
         });
@@ -540,6 +541,7 @@ mod tests {
         let plugin = Box::new(EdgeAddRemovePlugin {
             key_prefix,
             remove_all_edges_value: DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string(),
+            remove_consumed_metadata: false,
 
             ..Default::default()
         });
@@ -602,6 +604,7 @@ mod tests {
         let plugin = Box::new(EdgeAddRemovePlugin {
             key_prefix,
             remove_all_edges_value: DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string(),
+            remove_consumed_metadata: false,
 
             ..Default::default()
         });
@@ -652,6 +655,7 @@ mod tests {
         let plugin = Box::new(EdgeAddRemovePlugin {
             key_prefix,
             remove_all_edges_value: DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string(),
+            remove_consumed_metadata: false,
 
             ..Default::default()
         });
@@ -705,6 +709,7 @@ mod tests {
         let plugin = Box::new(EdgeAddRemovePlugin {
             key_prefix,
             remove_all_edges_value: DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string(),
+            remove_consumed_metadata: false,
 
             ..Default::default()
         });
@@ -757,6 +762,7 @@ mod tests {
                 let plugin = Box::new(EdgeAddRemovePlugin {
                     key_prefix: KEY_PREFIX.to_string(),
                     remove_all_edges_value: DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string(),
+                    remove_consumed_metadata: false,
 
                     ..Default::default()
                 });
@@ -915,6 +921,7 @@ mod tests {
                 Box::new(InternalPluginWrapper(EdgeAddRemovePlugin {
                     key_prefix: TEST_KEY_PREFIX.to_string(),
                     remove_all_edges_value: DEFAULT_REMOVE_ALL_EDGES_VALUE.to_string(),
+                    remove_consumed_metadata: false,
 
                     ..Default::default()
                 })),
