@@ -8,7 +8,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:c9f58ccb8a9085df4eeb23e21ca201d4c7d39bc434786d58a55381e13215a199",
         "url": "https://access.redhat.com/errata/RHBA-2021:4119"
       }
     },
@@ -18,7 +17,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:321aae3d3748c589bc2011062cee9fd14e106f258807dc2d84ced3f7461160ea",
         "url": "https://access.redhat.com/errata/RHBA-2021:4020"
       }
     },
@@ -28,7 +26,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:1c7db78eec0cf05df2cead44f69c0e4b2c3234d5635c88a41e1b922c3bedae16",
         "url": "https://access.redhat.com/errata/RHSA-2022:1158"
       }
     },
@@ -38,7 +35,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:2eafde815e543b92f70839972f585cc52aa7c37aa72d5f3c8bc886b0fd45707a",
         "url": "https://access.redhat.com/errata/RHBA-2022:0861"
       }
     },
@@ -47,7 +43,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:3820c168791c2372cae687a022e009a8beafeff01dbb61f419d29d546cde02d9",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:3820c168791c2372cae687a022e009a8beafeff01dbb61f419d29d546cde02d9",
         "url": "https://access.redhat.com/errata/RHBA-2022:6678"
       }
     },
@@ -57,7 +52,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ca7a910891da55bb3b555fab1973878c3918dbf908cfd415ef2941287300e698",
         "url": "https://access.redhat.com/errata/RHBA-2021:4574"
       }
     },
@@ -66,7 +60,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ac2bbfa7036c64bbdb44f9a74df3dbafcff1b851d812bf2a48c4fabcac3c7a53",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ac2bbfa7036c64bbdb44f9a74df3dbafcff1b851d812bf2a48c4fabcac3c7a53",
         "url": "https://access.redhat.com/errata/RHSA-2022:7874"
       }
     },
@@ -77,7 +70,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:5c55be02e32e688ec5a404858a08cf533ba15b50b6f0e028089635b47db5866e",
         "url": "https://access.redhat.com/errata/RHBA-2021:4579"
       }
     },
@@ -86,7 +78,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:3d8e26d805ecfeb0b0bd5aea82cf562dbc81f6cf5860f7498d5cc61eaaa957ef",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:3d8e26d805ecfeb0b0bd5aea82cf562dbc81f6cf5860f7498d5cc61eaaa957ef",
         "url": "https://access.redhat.com/errata/RHBA-2022:7034"
       }
     },
@@ -95,7 +86,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:f54af8f62bc72458a0d1c7c1c0dc1363b8fa8a3e13e3619f2516882ce494898c",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:f54af8f62bc72458a0d1c7c1c0dc1363b8fa8a3e13e3619f2516882ce494898c",
         "url": "https://access.redhat.com/errata/RHBA-2022:5434"
       }
     },
@@ -104,7 +94,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:5ac20e7d5c0e48b67e7808ffbc83ff1942babcd5b18a30caa5b3ee8bd72a4879",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:5ac20e7d5c0e48b67e7808ffbc83ff1942babcd5b18a30caa5b3ee8bd72a4879",
         "url": "https://access.redhat.com/errata/RHBA-2022:4741"
       }
     },
@@ -113,7 +102,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:3cd3547339d956cecd27962e98107691bebd2c001f2613632324589cc5eb2c53",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:3cd3547339d956cecd27962e98107691bebd2c001f2613632324589cc5eb2c53",
         "url": "https://access.redhat.com/errata/RHBA-2022:4952"
       }
     },
@@ -122,7 +110,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:718ff1afdfa1c5baca1386a2e7dd32eed1ea941233443dbafac6498ef43a2acb",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:718ff1afdfa1c5baca1386a2e7dd32eed1ea941233443dbafac6498ef43a2acb",
         "url": "https://access.redhat.com/errata/RHSA-2022:6033"
       }
     },
@@ -132,7 +119,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:79dc491573156e7413c9b39d06b5c10d01f7eee26779cb34aed3d1b93158508c",
         "url": "https://access.redhat.com/errata/RHBA-2022:0340"
       }
     },
@@ -141,7 +127,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:9f9df3f16e7ddd66b95093b40858eb396cc937ec06546f8d70c87560973b9bbf",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:9f9df3f16e7ddd66b95093b40858eb396cc937ec06546f8d70c87560973b9bbf",
         "url": "https://access.redhat.com/errata/RHBA-2022:0278"
       }
     },
@@ -151,7 +136,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:6814b7970707384c9fd2100e183920feebb335f7af93132ecb18053d120db703",
         "url": "https://access.redhat.com/errata/RHBA-2022:0021"
       }
     },
@@ -161,7 +145,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:f7e664bf56c882f934ed02eb05018e2683ddf42135e33eae1e4192948372d5ae",
         "url": "https://access.redhat.com/errata/RHBA-2021:4716"
       }
     },
@@ -171,7 +154,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:fd96300600f9585e5847f5855ca14e2b3cafbce12aefe3b3f52c5da10c4476eb",
         "url": "https://access.redhat.com/errata/RHBA-2022:0488"
       }
     },
@@ -182,7 +164,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:0ff5adc1199c77c2814c2030642109b24039087a2621b19e553a2315bcdc4801",
         "url": "https://access.redhat.com/errata/RHBA-2022:0029"
       }
     },
@@ -193,7 +174,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:c91c0faf7ae3c480724a935b3dab7e5f49aae19d195b12f3a4ae38f8440ea96b",
         "url": "https://access.redhat.com/errata/RHBA-2021:4712"
       }
     },
@@ -202,7 +182,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:fef77dfcc3e7c6ba175a4983816363511abc1783a0aac6993e74d05c8ab09496",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:fef77dfcc3e7c6ba175a4983816363511abc1783a0aac6993e74d05c8ab09496",
         "url": "https://access.redhat.com/errata/RHBA-2022:2206"
       }
     },
@@ -211,7 +190,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:fe63bce8c63031a17f08feed4fae704499b749502cb3d51f5df7d8eb002e8e55",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:fe63bce8c63031a17f08feed4fae704499b749502cb3d51f5df7d8eb002e8e55",
         "url": "https://access.redhat.com/errata/RHSA-2022:6317"
       }
     },
@@ -222,7 +200,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:c3af995af7ee85e88c43c943e0a64c7066d90e77fafdabc7b22a095e4ea3c25a",
         "url": "https://access.redhat.com/errata/RHBA-2021:3511"
       }
     },
@@ -232,7 +209,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": ".*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:1f49c63211fa06ae7461172d402e87d42ebc4f03e4805ddcf117a7eac90de0f0",
         "url": "https://access.redhat.com/errata/RHBA-2022:4973"
       }
     },
@@ -243,7 +219,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:386f4e08c48d01e0c73d294a88bb64fac3284d1d16a5b8938deb3b8699825a88",
         "url": "https://access.redhat.com/errata/RHBA-2021:4005"
       }
     },
@@ -252,7 +227,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:fd4c0a555955f3a3cf490c960e802069dfc9fff10722f2789279c6d8278723a1",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:fd4c0a555955f3a3cf490c960e802069dfc9fff10722f2789279c6d8278723a1",
         "url": "https://access.redhat.com/errata/RHBA-2022:0559"
       }
     },
@@ -261,7 +235,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ed3b2eac54ea3406e516b08cbb4f0c488bf47f9200664239bdc266bc29ac7cca",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ed3b2eac54ea3406e516b08cbb4f0c488bf47f9200664239bdc266bc29ac7cca",
         "url": "https://access.redhat.com/errata/RHBA-2022:5180"
       }
     },
@@ -270,7 +243,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:35474604677ba9c7ff617e96149165a498db89fe0ceb190e5ca069b33e19ebf6",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:35474604677ba9c7ff617e96149165a498db89fe0ceb190e5ca069b33e19ebf6",
         "url": "https://access.redhat.com/errata/RHBA-2022:6099"
       }
     },
@@ -279,7 +251,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:41c36cf7878425de1fce0c638d679eab287f38ac57e69df14f4283b9432efc83",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:41c36cf7878425de1fce0c638d679eab287f38ac57e69df14f4283b9432efc83",
         "url": "https://access.redhat.com/errata/RHBA-2022:6511"
       }
     },
@@ -288,7 +259,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:fbf79da6f2500b1a44a0ac0018d85581632e9e19edacc03ba34d5d2fec455d25",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:fbf79da6f2500b1a44a0ac0018d85581632e9e19edacc03ba34d5d2fec455d25",
         "url": "https://access.redhat.com/errata/RHBA-2022:0484"
       }
     },
@@ -298,7 +268,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:019e313e9d073c21aeae5c36b6b7e010783ad284c6bc0b0f716bbac501e20d68",
         "url": "https://access.redhat.com/errata/RHBA-2021:4830"
       }
     },
@@ -307,7 +276,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:5d3587e7daf108a697e1a320247a729337403d500f1ec51e49501e9817053d7f",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:5d3587e7daf108a697e1a320247a729337403d500f1ec51e49501e9817053d7f",
         "url": "https://access.redhat.com/errata/RHBA-2022:8619"
       }
     },
@@ -318,7 +286,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:dc6d4d8b2f9264c0037ed0222285f19512f112cc85a355b14a66bd6b910a4940",
         "url": "https://access.redhat.com/errata/RHBA-2021:4834"
       }
     },
@@ -329,7 +296,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:d262a12de33125907e0b75a5ea34301dd27c4a6bde8295f6b922411f07623e61",
         "url": "https://access.redhat.com/errata/RHSA-2021:3759"
       }
     },
@@ -339,7 +305,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:912e4b9986f690b894fcb740881e780600e12ab22f128f6f873bc4e1fcda8d13",
         "url": "https://access.redhat.com/errata/RHSA-2022:0561"
       }
     },
@@ -350,7 +315,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:bb1987fb718f81fb30bec4e0e1cd5772945269b77006576b02546cf84c77498e",
         "url": "https://access.redhat.com/errata/RHBA-2022:0110"
       }
     },
@@ -359,7 +323,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:e9bcc5d74c4d6651f15601392e7eec52a9feacbf583ca5323ddeb9d3a878d75d",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:e9bcc5d74c4d6651f15601392e7eec52a9feacbf583ca5323ddeb9d3a878d75d",
         "url": "https://access.redhat.com/errata/RHBA-2022:5167"
       }
     },
@@ -368,7 +331,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ed5dba0be0d3c7d40eaaead9157517067bd7080db8ab14ebcc900fc3a09b5b07",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ed5dba0be0d3c7d40eaaead9157517067bd7080db8ab14ebcc900fc3a09b5b07",
         "url": "https://access.redhat.com/errata/RHBA-2022:4737"
       }
     },
@@ -377,7 +339,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:016a1e055bc839623abb4d4808f4135ee37b97dcf5b5cf4a586519450e6acbc8",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:016a1e055bc839623abb4d4808f4135ee37b97dcf5b5cf4a586519450e6acbc8",
         "url": "https://access.redhat.com/errata/RHBA-2022:0795"
       }
     },
@@ -386,7 +347,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:462178399720c61fc4f9a99e572e3c10428c35f704ed36a44e75def2fc6261c7",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:462178399720c61fc4f9a99e572e3c10428c35f704ed36a44e75def2fc6261c7",
         "url": "https://access.redhat.com/errata/RHBA-2022:1369"
       }
     },
@@ -395,7 +355,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ffbbbac3b3f719d993c0afd199c95efea7071817ddb1b744f817247efe4e7486",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ffbbbac3b3f719d993c0afd199c95efea7071817ddb1b744f817247efe4e7486",
         "url": "https://access.redhat.com/errata/RHSA-2022:7216"
       }
     },
@@ -404,7 +363,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:5c551dfad2916d4f718b9e060392fc85e2832232351ecfeac2fbda57c62eee9d",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:5c551dfad2916d4f718b9e060392fc85e2832232351ecfeac2fbda57c62eee9d",
         "url": "https://access.redhat.com/errata/RHSA-2022:2272"
       }
     },
@@ -415,7 +373,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:0e82d17ababc79b10c10c5186920232810aeccbccf2a74c691487090a2c98ebc",
         "url": "https://access.redhat.com/errata/RHSA-2021:2438"
       }
     },
@@ -425,7 +382,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:3fab205d36c66825423274eac90f4c142a18cdf358b4a666a1783d325afba860",
         "url": "https://access.redhat.com/errata/RHBA-2021:4881"
       }
     },
@@ -434,7 +390,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:e178bbd419c78d3581bbed02867cc2d9b06d8b0e333b7b7a6f1cf772f64b3024",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:e178bbd419c78d3581bbed02867cc2d9b06d8b0e333b7b7a6f1cf772f64b3024",
         "url": "https://access.redhat.com/errata/RHBA-2022:4906"
       }
     },
@@ -444,7 +399,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:3ccd09dd08c303f27a543351f787d09b83979cd31cf0b4c6ff56cd68814ef6c8",
         "url": "https://access.redhat.com/errata/RHBA-2022:1022"
       }
     },
@@ -453,7 +407,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:7b6225ae221d92645083a04ceae214974e121108c1edbc8b4985ba84f945f5d8",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:7b6225ae221d92645083a04ceae214974e121108c1edbc8b4985ba84f945f5d8",
         "url": "https://access.redhat.com/errata/RHBA-2022:1427"
       }
     },
@@ -464,7 +417,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:bf48faa639523b73131ec7c91637d5c94d33a4afe09ac8bdad672862f5e86ccb",
         "url": "https://access.redhat.com/errata/RHBA-2021:3682"
       }
     },
@@ -475,7 +427,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:e1853d68d8ff093ec353ca7078b6b6df1533729688bb016b8208263ee7423f66",
         "url": "https://access.redhat.com/errata/RHBA-2021:4889"
       }
     },
@@ -485,7 +436,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:6a899c54dda6b844bb12a247e324a0f6cde367e880b73ba110c056df6d018032",
         "url": "https://access.redhat.com/errata/RHBA-2022:0798"
       }
     },
@@ -494,7 +444,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ba1299680b542e46744307afc7effc15957a20592d88de4651610b52ed8be9a8",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ba1299680b542e46744307afc7effc15957a20592d88de4651610b52ed8be9a8",
         "url": "https://access.redhat.com/errata/RHBA-2022:0172"
       }
     },
@@ -505,7 +454,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:9232aeea4bf938571fdfad7085428bcac4ffdaffa5559209ad8bca20fa37a2f6",
         "url": "https://access.redhat.com/errata/RHBA-2021:2896"
       }
     },
@@ -514,7 +462,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:d617e6436691f002da49503aeeba84028846c50793115ee2ab6e040eb3713ce7",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:d617e6436691f002da49503aeeba84028846c50793115ee2ab6e040eb3713ce7",
         "url": "https://access.redhat.com/errata/RHSA-2022:2283"
       }
     },
@@ -523,7 +470,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:b04ca01d116f0134a102a57f86c67e5b1a3b5da1c4a580af91d521b8fa0aa6ec",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:b04ca01d116f0134a102a57f86c67e5b1a3b5da1c4a580af91d521b8fa0aa6ec",
         "url": "https://access.redhat.com/errata/RHSA-2022:1363"
       }
     },
@@ -533,7 +479,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:b9ede044950f73730f00415a6fe8eb1b5afac34def872292fd0f9392c9b483f1",
         "url": "https://access.redhat.com/errata/RHBA-2022:0279"
       }
     },
@@ -542,7 +487,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:b049b24c534fed3cdd80caf6ae37db84642b7e4923229f319eaefe4df23b9f77",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:b049b24c534fed3cdd80caf6ae37db84642b7e4923229f319eaefe4df23b9f77",
         "url": "https://access.redhat.com/errata/RHSA-2022:6147"
       }
     },
@@ -551,8 +495,7 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:5fb4b4225498912357294785b96cde6b185eaed20bbf7a4d008c462134a4edfd",
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4[.]7[.].*|4[.]8[.][234]",
-        "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:5fb4b4225498912357294785b96cde6b185eaed20bbf7a4d008c462134a4edfd"
+        "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9"
       }
     },
     {
@@ -560,7 +503,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:2a28b8ebb53d67dd80594421c39e36d9896b1e65cb54af81fbb86ea9ac3bf2d7",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:2a28b8ebb53d67dd80594421c39e36d9896b1e65cb54af81fbb86ea9ac3bf2d7",
         "url": "https://access.redhat.com/errata/RHBA-2022:1605"
       }
     },
@@ -570,7 +512,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:1935b6c8277e351550bd7bfcc4d5df7c4ba0f7a90165c022e2ffbe789b15574a",
         "url": "https://access.redhat.com/errata/RHBA-2021:3927"
       }
     },
@@ -579,7 +520,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:28573253c8d670d2d0ff227295476cc3b4a77d98703f041e665da4da95907f26",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:28573253c8d670d2d0ff227295476cc3b4a77d98703f041e665da4da95907f26",
         "url": "https://access.redhat.com/errata/RHBA-2022:5424"
       }
     },
@@ -590,7 +530,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:841535acc09ca8412cd17e8f7702eceda1cac688ccc281278f108675c30de270",
         "url": "https://access.redhat.com/errata/RHSA-2021:2983"
       }
     },
@@ -599,7 +538,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:50bed2a31fd04336df604c5af7c64584c067f80e7b94aa86656302dc7fb391a4",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:50bed2a31fd04336df604c5af7c64584c067f80e7b94aa86656302dc7fb391a4",
         "url": "https://access.redhat.com/errata/RHBA-2022:8714"
       }
     },
@@ -608,7 +546,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ec92f6a13199a3039e75fea9426267cdf67901292d597ee2c5836850042d2064",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ec92f6a13199a3039e75fea9426267cdf67901292d597ee2c5836850042d2064",
         "url": "https://access.redhat.com/errata/RHBA-2022:5032"
       }
     },
@@ -617,7 +554,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:93256bbe6227fea0f8c89c6c194888ce1e2277feecb75002e401a42a2465730b",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:93256bbe6227fea0f8c89c6c194888ce1e2277feecb75002e401a42a2465730b",
         "url": "https://access.redhat.com/errata/RHBA-2022:5561"
       }
     },
@@ -626,7 +562,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:352ad2d17474278d17853a804aa68764c719e65367078e5c89ca1cddfbf5cf2d",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:352ad2d17474278d17853a804aa68764c719e65367078e5c89ca1cddfbf5cf2d",
         "url": "https://access.redhat.com/errata/RHBA-2022:0651"
       }
     },
@@ -635,7 +570,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:cc74abac76c51be6798df097930848b36e41e98806d78c56a08f6db46aec0ce4",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:cc74abac76c51be6798df097930848b36e41e98806d78c56a08f6db46aec0ce4",
         "url": "https://access.redhat.com/errata/RHBA-2022:5889"
       }
     },
@@ -646,7 +580,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4[.]7[.].*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:53576e4df71a5f00f77718f25aec6ac7946eaaab998d99d3e3f03fcb403364db",
         "url": "https://access.redhat.com/errata/RHBA-2021:3299"
       }
     },
@@ -657,7 +590,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:5d396ad7d5f3cb527580c735e87dfd3b853bbb531e7f03e3a184d0accc223cdf",
         "url": "https://access.redhat.com/errata/RHBA-2021:3632"
       }
     },
@@ -666,7 +598,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:8ab373599e8a010dffb9c7ed45e01c00cb06a7857fe21de102d978be4738b2ec",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:8ab373599e8a010dffb9c7ed45e01c00cb06a7857fe21de102d978be4738b2ec",
         "url": "https://access.redhat.com/errata/RHSA-2022:5879"
       }
     },
@@ -675,7 +606,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:4084d94969b186e20189649b5affba7da59f7d1943e4e5bc7ef78b981eafb7a8",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:4084d94969b186e20189649b5affba7da59f7d1943e4e5bc7ef78b981eafb7a8",
         "url": "https://access.redhat.com/errata/RHBA-2022:1245"
       }
     },
@@ -684,7 +614,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ba6831ecc01cc2b3bfdd8f719e7a9384a877767fe90272a2becee7d7b6c9307c",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ba6831ecc01cc2b3bfdd8f719e7a9384a877767fe90272a2becee7d7b6c9307c",
         "url": "https://access.redhat.com/errata/RHSA-2022:6308"
       }
     },
@@ -695,7 +624,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4[.]7[.].*|4[.]8[.][234]",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:7047acb946649cc1f54d98a1c28dd7b487fe91479aa52c13c971ea014a66c8a8",
         "url": "https://access.redhat.com/errata/RHSA-2021:3121"
       }
     },
@@ -704,7 +632,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:94fd3f56f5f99f282b997972865de2c38c01c005bf35d23e5078e987ef432d99",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:94fd3f56f5f99f282b997972865de2c38c01c005bf35d23e5078e987ef432d99",
         "url": "https://access.redhat.com/errata/RHBA-2022:8485"
       }
     },
@@ -714,7 +641,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:0708475f51e969dd9e6902d958f8ffed668b1b9c8d63b6241e7c9e40d9548eee",
         "url": "https://access.redhat.com/errata/RHBA-2021:4999"
       }
     },
@@ -723,7 +649,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:faf1f5ae9636ef79c6027cd1ca68b0a93607f8ccc12e8e537f8f8bc21d7dfb15",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:faf1f5ae9636ef79c6027cd1ca68b0a93607f8ccc12e8e537f8f8bc21d7dfb15",
         "url": "https://access.redhat.com/errata/RHSA-2022:1154"
       }
     },
@@ -733,7 +658,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ac19c975be8b8a449dedcdd7520e970b1cc827e24042b8976bc0495da32c6b59",
         "url": "https://access.redhat.com/errata/RHBA-2021:4109"
       }
     },
@@ -743,7 +667,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:7b67b0cb5ab016528b8efdb6130c000398efc58f55e2226f3cf4e3be59c78443",
         "url": "https://access.redhat.com/errata/RHBA-2022:0195"
       }
     },
@@ -754,7 +677,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:dd71b3cd08ce1e859e0e740a585827c9caa1341819d1121d92879873a127f5e2",
         "url": "https://access.redhat.com/errata/RHBA-2021:5214"
       }
     },
@@ -763,7 +685,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:21f0bbf81d5328a00b6b44a94e70765eb20c4df67a89721a72048baec2c99770",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:21f0bbf81d5328a00b6b44a94e70765eb20c4df67a89721a72048baec2c99770",
         "url": "https://access.redhat.com/errata/RHBA-2022:5509"
       }
     },
@@ -773,7 +694,6 @@
       "metadata": {
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:1c13f0926c37c122eb5c86afd754c007f38977c8fc32d7da090490f556945afd",
         "url": "https://access.redhat.com/errata/RHSA-2022:0655"
       }
     },
@@ -784,7 +704,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:0f72e150329db15279a1aeda1286c9495258a4892bc5bf1bf5bb89942cd432de",
         "url": "https://access.redhat.com/errata/RHBA-2021:5003"
       }
     },
@@ -795,7 +714,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:92b684258b9f80dadce5b2f4efce0e110fb92b9f08f8837bdcbe7393c57d388f",
         "url": "https://access.redhat.com/errata/RHBA-2021:3821"
       }
     },
@@ -804,7 +722,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:7242723f9a23277a9e594a6fe1daed404254b2bd9098a136b16034bc11703182",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:7242723f9a23277a9e594a6fe1daed404254b2bd9098a136b16034bc11703182",
         "url": "https://access.redhat.com/errata/RHSA-2022:6905"
       }
     },
@@ -814,7 +731,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:b2ff872593d201151f52cf7dd651687ba923c4d6f2e7671bd324020362bd0d44",
         "url": "https://access.redhat.com/errata/RHBA-2021:5209"
       }
     },
@@ -824,7 +740,6 @@
       "metadata": {
         "description": "",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:36061ae9ccad77bbae491de8bf50be45eeb3409c5d596f63c445e72db43a872d",
         "url": "https://access.redhat.com/errata/RHBA-2022:0113"
       }
     },
@@ -833,7 +748,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ecdb6d0df547b857eaf0edb5574ddd64ca6d9aff1fa61fd1ac6fb641203bedfa",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,eus-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ecdb6d0df547b857eaf0edb5574ddd64ca6d9aff1fa61fd1ac6fb641203bedfa",
         "url": "https://access.redhat.com/errata/RHBA-2022:1694"
       }
     },
@@ -842,7 +756,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:ade848f9796f3938f8bd540ff5d94ef2791982b4f8c93929758efa0693c7a2db",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:ade848f9796f3938f8bd540ff5d94ef2791982b4f8c93929758efa0693c7a2db",
         "url": "https://access.redhat.com/errata/RHSA-2022:6801"
       }
     },
@@ -851,7 +764,6 @@
       "payload": "quay.io/openshift-release-dev/ocp-release@sha256:f8c5174f61e6a268477a59da75930bd0b4d35c2b90f362007c78b5a2175c04f8",
       "metadata": {
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:f8c5174f61e6a268477a59da75930bd0b4d35c2b90f362007c78b5a2175c04f8",
         "url": "https://access.redhat.com/errata/RHBA-2022:0872"
       }
     },
@@ -862,7 +774,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.8\\..*",
         "io.openshift.upgrades.graph.release.channels": "candidate-4.10,fast-4.10,stable-4.10,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:3d5800990dee7cd4727d3fe238a97e2d2976d3808fc925ada29c559a47e2e1ef",
         "url": "https://access.redhat.com/errata/RHBA-2021:3935"
       }
     },
@@ -873,7 +784,6 @@
         "description": "",
         "io.openshift.upgrades.graph.previous.remove_regex": "4\\.7\\..*",
         "io.openshift.upgrades.graph.release.channels": "eus-4.10,candidate-4.8,eus-4.8,fast-4.8,stable-4.8,candidate-4.9,fast-4.9,stable-4.9",
-        "io.openshift.upgrades.graph.release.manifestref": "sha256:26f9da8c2567ddf15f917515008563db8b3c9e43120d3d22f9d00a16b0eb9b97",
         "url": "https://access.redhat.com/errata/RHBA-2021:3429"
       }
     }

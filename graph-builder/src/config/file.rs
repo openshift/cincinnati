@@ -123,12 +123,14 @@ mod tests {
     fn toml_merge_settings() {
         let mut settings = AppSettings::default();
         assert_eq!(settings.status_port, 9080);
+        assert!(!settings.keep_manifestref);
 
-        let toml_input = "status.port = 2222";
+        let toml_input = "status.port = 2222\nservice.keep_manifestref = true";
         let file_opts: FileOptions = toml::from_str(toml_input).unwrap();
 
         settings.try_merge(Some(file_opts)).unwrap();
         assert_eq!(settings.status_port, 2222);
+        assert!(settings.keep_manifestref);
     }
 
     #[test]

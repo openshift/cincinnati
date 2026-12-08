@@ -135,8 +135,7 @@ $ curl -s 'https://api.openshift.com/api/upgrades_info/graph?channel=candidate-4
   "version": "4.16.0-ec.0",
   "payload": "quay.io/openshift-release-dev/ocp-release@sha256:6bc8bf6309779c3fae09c2ad61d52948235da0960ded92951615603f235740e8",
   "metadata": {
-    "io.openshift.upgrades.graph.release.channels": "candidate-4.16,candidate-4.17,candidate-4.18",
-    "io.openshift.upgrades.graph.release.manifestref": "sha256:6bc8bf6309779c3fae09c2ad61d52948235da0960ded92951615603f235740e8"
+    "io.openshift.upgrades.graph.release.channels": "candidate-4.16,candidate-4.17,candidate-4.18"
   }
 }
 ```

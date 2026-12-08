@@ -70,6 +70,10 @@ pub struct ServiceOptions {
     )]
     pub mandatory_client_parameters: Option<HashSet<String>>,
 
+    /// Retain the standard manifest digest key in graph responses when present (default: false)
+    #[structopt(long = "service.keep_manifestref")]
+    pub keep_manifestref: Option<bool>,
+
     /// Optional tracing endpoint
     #[structopt(name = "tracing_endpoint", long = "service.tracing_endpoint")]
     pub tracing_endpoint: Option<String>,
@@ -93,7 +97,7 @@ pub struct DockerRegistryOptions {
     )]
     pub credentials_path: Option<PathBuf>,
 
-    /// Metadata key where to record the manifest-reference
+    /// Metadata key where the scraper writes the release manifest digest
     #[structopt(long = "upstream.registry.manifestref_key")]
     pub manifestref_key: Option<String>,
 
@@ -111,6 +115,7 @@ impl MergeOptions<Option<ServiceOptions>> for AppSettings {
             assign_if_some!(self.port, service.port);
             assign_if_some!(self.public_port, service.public_port);
             assign_if_some!(self.path_prefix, service.path_prefix);
+            assign_if_some!(self.keep_manifestref, service.keep_manifestref);
             assign_if_some!(self.tracing_endpoint, service.tracing_endpoint);
             if let Some(params) = service.mandatory_client_parameters {
                 self.mandatory_client_parameters.extend(params);

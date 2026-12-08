@@ -17,8 +17,9 @@ use crate::config;
 use actix_files::NamedFile;
 use actix_web::http::header;
 use actix_web::{HttpRequest, HttpResponse};
+use cincinnati::plugins::internal::release_scrape_dockerv2::DEFAULT_MANIFESTREF_KEY;
 use cincinnati::plugins::prelude::*;
-use cincinnati::CONTENT_TYPE;
+use cincinnati::{Graph, CONTENT_TYPE};
 use commons::metrics::HasRegistry;
 use commons::{Fallible, GraphError, SECONDARY_METADATA_PARAM_KEY};
 use lazy_static;
@@ -234,7 +235,7 @@ pub fn run(settings: &config::AppSettings, state: &State) -> ! {
         UPSTREAM_SCRAPES.inc();
 
         {
-            let internal_io = match scrape {
+            let mut internal_io = match scrape {
                 Ok(internal_io) => internal_io,
                 Err(err) => {
                     UPSTREAM_ERRORS.inc();
@@ -243,14 +244,15 @@ pub fn run(settings: &config::AppSettings, state: &State) -> ! {
                 }
             };
 
-            let json_graph = match serde_json::to_string(&internal_io.graph) {
-                Ok(json) => json,
-                Err(err) => {
-                    UPSTREAM_ERRORS.inc();
-                    error!("Failed to serialize graph: {}", err);
-                    continue;
-                }
-            };
+            let json_graph =
+                match serialize_graph(&mut internal_io.graph, settings.keep_manifestref) {
+                    Ok(json) => json,
+                    Err(err) => {
+                        UPSTREAM_ERRORS.inc();
+                        error!("Failed to serialize graph: {}", err);
+                        continue;
+                    }
+                };
 
             if internal_io
                 .parameters
@@ -283,5 +285,51 @@ pub fn run(settings: &config::AppSettings, state: &State) -> ! {
 
         GRAPH_FINAL_RELEASES.set(nodes_count);
         info!("graph update completed, {} valid releases", nodes_count);
+    }
+}
+
+fn serialize_graph(graph: &mut Graph, keep_manifestref: bool) -> serde_json::Result<String> {
+    if !keep_manifestref {
+        let _ = graph.iter_releases_mut(|release| {
+            if let Some(metadata) = release.get_metadata_mut() {
+                metadata.remove(DEFAULT_MANIFESTREF_KEY);
+            }
+            Ok(())
+        });
+    }
+    serde_json::to_string(graph)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{serialize_graph, Graph, DEFAULT_MANIFESTREF_KEY};
+
+    #[test]
+    fn graph_response_keep_manifestref() {
+        let node = serde_json::json!({
+            "version": "4.20.0",
+            "payload": "quay.io/example/release@sha256:1234",
+            "metadata": { (DEFAULT_MANIFESTREF_KEY): "sha256:1234", "other": "value" }
+        });
+        let input = serde_json::json!({
+            "nodes": [node],
+            "edges": [],
+            "conditionalEdges": []
+        });
+        let mut graph: Graph = serde_json::from_value(input.clone()).unwrap();
+
+        let kept = serialize_graph(&mut graph, true).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&kept).unwrap(),
+            input
+        );
+
+        let omitted = serialize_graph(&mut graph, false).unwrap();
+        let mut expected = input;
+        expected["nodes"][0]["metadata"] = serde_json::json!({"other": "value"});
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&omitted).unwrap(),
+            expected
+        );
     }
 }
