@@ -1,4 +1,14 @@
 ---
+# This file is the base OpenAPI specification for the OpenShift Cincinnati Policy Engine.
+# The `just generate_openapi` recipe uses yq to convert it to
+# `policy-engine/src/openapiv3.json`. The handler in `policy-engine/src/openapi.rs`
+# loads the embedded JSON at runtime and
+# * appends each name from `service.mandatory_client_parameters` as a required
+#   string query parameter on /graph and /v1/graph.
+# * applies the configured path prefix, for example, /api/upgrades_info, to every path in the specification.
+#
+# `policy-engine` serves the same specification at /openapi and /v1/openapi
+# under the above configured path prefix.
 openapi: 3.0.3
 info:
   version: 0.0.0
@@ -25,6 +35,11 @@ paths:
         description: The current version of the cluster.
         schema:
           "$ref": "#/components/schemas/Version"
+        examples:
+          stable:
+            value: 4.16.3
+          prerelease:
+            value: 4.16.0-ec.0
       - in: query
         name: id
         description: The unique identifier of the cluster.
@@ -68,8 +83,11 @@ components:
   schemas:
     Version:
       type: string
-      description: The version of an OpenShift release
-      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      description: The version of an OpenShift release with an optional prerelease suffix.
+      # Prerelease syntax follows https://semver.org/#spec-item-9
+      pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+\
+        (?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)\
+        (?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$"
       example: 4.16.3
     Graph:
       description: |
@@ -117,10 +135,12 @@ components:
             type: string
     Edge:
       type: array
+      minItems: 2
+      maxItems: 2
       items:
         type: integer
         format: int32
-        minimum: 1
+        minimum: 0
         maximum: 2147483647
     ConditionalEdges:
       type: object
