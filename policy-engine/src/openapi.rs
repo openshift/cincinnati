@@ -7,6 +7,27 @@ use std::collections::HashSet;
 /// Template for policy-engine OpenAPIv3 document.
 const SPEC: &str = include_str!("openapiv3.json");
 
+/// Reject configured mandatory parameters that are already defined in the base spec.
+pub(crate) fn validate_mandatory_params(reqs: &HashSet<String>) -> Fallible<()> {
+    let spec: OpenAPI =
+        serde_json::from_str(SPEC).context("Could not deserialize to OpenAPI object")?;
+    for parameter in spec
+        .paths
+        .iter()
+        .filter_map(|(_, path)| path.as_item())
+        .flat_map(|path| &path.parameters)
+    {
+        if let ReferenceOr::Item(openapiv3::Parameter::Query { parameter_data, .. }) = parameter {
+            ensure!(
+                !reqs.contains(&parameter_data.name),
+                "service.mandatory_client_parameters includes reserved query parameter {:?}",
+                parameter_data.name
+            );
+        }
+    }
+    Ok(())
+}
+
 pub(crate) async fn index(app_data: actix_web::web::Data<AppState>) -> HttpResponse {
     let path_prefix = &app_data.path_prefix;
 

@@ -116,6 +116,8 @@ impl AppSettings {
             bail!("main and status service configured with the same address and port");
         }
 
+        crate::openapi::validate_mandatory_params(&self.mandatory_client_parameters)?;
+
         // Deprecates options
         if self.upstream.to_string() != hyper::Uri::default().to_string() {
             warn!("the 'upstream' setting is deprecated and will eventually be removed.");
@@ -161,5 +163,33 @@ impl AppSettings {
                 )
             )?,
         ])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mandatory_client_parameters_must_be_additional() {
+        let settings = AppSettings {
+            mandatory_client_parameters: HashSet::from(["channel".to_string()]),
+            ..Default::default()
+        };
+        settings.try_validate().unwrap();
+
+        for name in ["arch", "version", "id"] {
+            let settings = AppSettings {
+                mandatory_client_parameters: HashSet::from([
+                    "channel".to_string(),
+                    name.to_string(),
+                ]),
+                ..Default::default()
+            };
+            assert_eq!(
+                settings.try_validate().unwrap_err().to_string(),
+                format!("service.mandatory_client_parameters includes reserved query parameter {name:?}")
+            );
+        }
     }
 }
