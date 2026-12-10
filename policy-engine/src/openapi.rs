@@ -19,9 +19,11 @@ pub(crate) async fn index(app_data: actix_web::web::Data<AppState>) -> HttpRespo
             }
         };
 
-    // Add mandatory parameters to the `graph` endpoint.
-    if let Some(path) = spec_object.paths.paths.get_mut("/graph") {
-        add_mandatory_params(path, &app_data.mandatory_params);
+    // Both graph routes enforce the same mandatory query parameters.
+    for graph_path in ["/graph", "/v1/graph"] {
+        if let Some(path) = spec_object.paths.paths.get_mut(graph_path) {
+            add_mandatory_params(path, &app_data.mandatory_params);
+        }
     }
 
     // Prefix all paths with `path_prefix`
@@ -51,7 +53,7 @@ fn rewrite_paths(paths: openapiv3::Paths, path_prefix: &str) -> openapiv3::Paths
     new_paths
 }
 
-// Add mandatory parameters to the `graph` endpoint.
+// Add mandatory query parameters to a graph path.
 fn add_mandatory_params(path: &mut ReferenceOr<openapiv3::PathItem>, reqs: &HashSet<String>) {
     // Template for building an `openapiv3::Parameter`, which otherwise has private fields.
     static PARAM_TEMPLATE: &str = r#"
