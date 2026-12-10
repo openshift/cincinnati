@@ -26,7 +26,7 @@ Release payloads within Cincinnati contain a small JSON-formatted metadata docum
 |   next   | optional | the list of valid next versions <sup>[2](#2)</sup>                                      |
 | metadata | optional | an opaque object that allows a release to convey arbitrary information to its consumers |
 
-It should be noted that the metadata documents are capable of forming cycles. Before accepting nodes into the graph, the Graph Builder will verify that there are no cycles introduced.
+The `previous` and `next` fields can describe cycles. The Graph Builder checks for cycles as it adds edges from release metadata.
 
 <a name="1"><sup>1</sup></a>Transitions are allowed from these previous versions to this version.<br>
 <a name="2"><sup>2</sup></a>Transitions are allowed from this version to these next versions. This is typically only used for versions that need to be inserted into the graph after the fact since it’s not usually known what the next versions are going to be.
@@ -77,10 +77,10 @@ In order to insert itself into the graph, it will need to make use of both the p
 }
 ```
 
-The result of these changes can be seen in Figure 3. The `1.1.1` release has been inserted into the graph, allowing clients running `1.0.0` to transition to `1.2.0` through `1.1.1`. Because `1.2.0` declares that transitions from `1.1.0` are valid, clients that are running `1.1.0` will still be able to transition to `1.2.0` despite `1.1.0` being removed from the graph.
+The result of these changes can be seen in Figure 3. The `1.1.1` release has been inserted into the graph, allowing clients running `1.0.0` to transition to `1.2.0` through `1.1.1`. Because `1.2.0` declares that transitions from `1.1.0` are valid, clients that are running `1.1.0` will still be able to transition to `1.2.0` despite the incoming edges to `1.1.0` being removed from the graph.
 
 <figure align="center">
-  <img src="figures/cincinnati-patch-node.svg" alt="Figure 3: A visualized DAG with three groups and a broken release and a patch" />
+  <img src="figures/cincinnati-patch-node.svg" alt="Five releases, with a path from 1.0.0 through 1.1.1 to 1.2.0. The degraded release 1.1.0 has an outgoing edge to 1.2.0 and no incoming edges." />
   <figcaption>Figure 3: A visualized DAG with five releases, including a degraded release and a patch release</figcaption>
 </figure>
 
@@ -101,16 +101,16 @@ The storage component is responsible for actually storing and hosting the releas
 
 ### Graph Builder ###
 
-The Graph Builder iterates over the release payloads hosted by the storage component and builds a DAG of the releases. It is responsible for verifying that the graph described by the releases is acyclic and connected.
+The Graph Builder iterates over the release payloads hosted by the storage component and builds a DAG of the releases. If an edge declared in release metadata would introduce a cycle, the graph build fails. The graph can contain disconnected components, including isolated releases.
 
 In order to avoid the Graph Builder from having to serve the full payloads, Cincinnati implementations may choose to instead serve a modified payload which directs the client to download the full release payload directly from the storage component. It is important to note that in these implementations, the Graph Builder should not generate these modified payloads directly. Doing so would directly couple the Graph Builder to the client, which would make it difficult to change the format of the modified payload in future versions while still supporting arbitrarily old clients.
 
 There is no defined interface between the Graph Builder and storage since the Graph Builder will be specific to the storage. There is, however, a [defined interface](#graph-api) between the Graph Builder and the Policy Engine. This is to allow alternate implementations of the Policy Engine including the lack of an implementation altogether.
 
 
-#### Removing Nodes ####
+#### Removing Nodes and Edges ####
 
-The process of removing nodes from the graph is not defined by Cincinnati. Instead, it is up to the implementation to decide. For example, when using a Docker v2 Registry, a deleted node could be represented with a special label on the image.
+Each implementation decides how to remove nodes or edges from the graph.
 
 
 ### Policy Engine ###
@@ -132,7 +132,7 @@ The Graph API defines the interface exposed by implementations of Graph Builders
 
 ### Request ###
 
-HTTP GET requests are used to fetch the DAG from the Graph API endpoint. Requests can be made to `/graph` and, if an [`Accept` header][http-accept] is set, it must allow [the `application/json` media type][json-media-type].
+Use an HTTP GET request to `/graph` to fetch the update graph. The [`Accept` header][http-accept] is optional. Both the Graph Builder and the Policy Engine accept [`application/json`][json-media-type]. The Policy Engine also accepts `application/vnd.redhat.cincinnati.v1+json`. Send the chosen media type as a single header value.
 
 Clients may provide additional parameters as URL query parameters in the request. The contract for those parameters is defined by the client and Policy Engine implementation.
 
@@ -151,6 +151,8 @@ The response to the `/graph` endpoint is called [Cincinnati JSON](#response), a 
 
 The transitions between releases are represented as an array in the top-level `edges` array. Each of these arrays has two entries: the index of the starting node, and the index of the ending node. Both are non-negative integers, ranging from 0 to `len(nodes)-1`.
 
+Policy Engine responses also include a top-level integer `version` that identifies the graph format. Its current value is `1` for both supported media types.
+
 ### Errors ###
 
 Errors on the `/graph` endpoint are returned to the client as JSON objects, with a 4xx or 5xx HTTP status code.
@@ -163,10 +165,11 @@ Error values carry a type identifier and a textual description, according to the
 
 ### Example ###
 
-The following response represents the graph shown in Figure 2:
+The following excerpt from a Policy Engine response shows the graph in Figure 3:
 
 ```json
 {
+	"version": 1,
 	"nodes": [
 	{
 		"version": "1.0.0",
@@ -195,7 +198,6 @@ The following response represents the graph shown in Figure 2:
 	}
 	],
 	"edges": [
-		[ 0, 1 ],
 		[ 0, 2 ],
 		[ 1, 3 ],
 		[ 2, 3 ],
@@ -216,7 +218,7 @@ The following response represents an error (with HTTP status code 400):
 
 ### Traversal ###
 
-Determining valid graph traversals can be tricky to do by hand. The following [`jq`][jq] expression can be used to determine the next possible versions, given a current version:
+The following [`jq`][jq] expression lists the immediate updates from a given release using the `edges` array in an update graph.
 
 ```jq
 . as $graph | $graph.nodes | map(.version == "<CURRENT VERSION>") | index(true) as $orig | $graph.edges | map(select(.[0] == $orig)[1]) | map($graph.nodes[.])
@@ -224,7 +226,7 @@ Determining valid graph traversals can be tricky to do by hand. The following [`
 
 #### Example ####
 
-The following will fetch the graph from the remote endpoint and determine the set of versions to which OpenShift version 4.2.13 can transition in the stable-4.2 channel:
+The following fetches the graph for `stable-4.2` on AMD64 and lists the immediate updates from `4.2.13` using the `edges` array:
 
 ```console
 $ curl --silent --header 'Accept:application/json' 'https://api.openshift.com/api/upgrades_info/graph?arch=amd64&channel=stable-4.2' | jq '. as $graph | $graph.nodes | map(.version == "4.2.13") | index(true) as $orig | $graph.edges | map(select(.[0] == $orig)[1]) | map($graph.nodes[.])'
