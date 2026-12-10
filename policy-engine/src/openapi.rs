@@ -197,13 +197,23 @@ mod tests {
 
         // parse the response and extract the required parameters
         let spec: openapiv3::OpenAPI = serde_json::from_str(&body)?;
-        let v1_graph: &openapiv3::ReferenceOr<openapiv3::PathItem> = spec
+        let graph: &openapiv3::ReferenceOr<openapiv3::PathItem> = spec
             .paths
             .paths
             .get(&format!("{}/graph", path_prefix))
             .ok_or("could not find /graph endpoint in openapi spec")?;
 
-        let v1_graph_mandatory_params_result: HashSet<String> = match v1_graph {
+        let v1_graph = spec
+            .paths
+            .paths
+            .get(&format!("{}/v1/graph", path_prefix))
+            .ok_or("could not find /v1/graph endpoint in openapi spec")?;
+        assert_eq!(
+            graph.as_item().map(|item| &item.parameters),
+            v1_graph.as_item().map(|item| &item.parameters)
+        );
+
+        let graph_mandatory_params_result: HashSet<String> = match graph {
             ReferenceOr::Item(item) => item
                 .parameters
                 .iter()
@@ -223,7 +233,7 @@ mod tests {
             _ => return Err("reference manipulation for paths not allowed".into()),
         };
 
-        assert_eq!(mandatory_params, v1_graph_mandatory_params_result,);
+        assert_eq!(mandatory_params, graph_mandatory_params_result,);
 
         Ok(())
     }
