@@ -27,26 +27,18 @@ Shipped OpenShift releases remain in the upstream graph because their payload im
 
 ## Update Process ##
 
-The Cluster Version Operator (CVO), an instance of which runs in every cluster, is in charge of performing updates to the cluster. It does this primarily by updating the manifests for all of the Second-Level Operators (SLOs).
+The Cluster Version Operator (CVO) runs in every OpenShift cluster and manages OpenShift updates through the [`ClusterVersion`](https://pkg.go.dev/github.com/openshift/api/config/v1#ClusterVersion) resource. The spec configures the update channel, the upstream Policy Engine, and the desired release. The status reports update recommendations and progress.
 
-The Cluster Version Operator, like all operators, is driven by its corresponding Operator custom resource. This custom resource reports the next available updates considered by the CVO and controls which update the CVO actually applies, whether or not this is done automatically, and the upstream Policy Engine (among other options). This allows the cluster updates to be driven both by the console and by an admin modifying the custom resource manually. This also allows the admin to direct the CVO to their own Policy Engine, possibly running within the cluster itself.
+CVO periodically fetches the update graph from the configured upstream and checks for outgoing paths from its installed release. It evaluates the risk rules for each conditional update against the cluster's state and records the recommendation in `status.conditionalUpdates`. The `status.availableUpdates` field lists recommended updates, including conditional updates that CVO recommends for this cluster. See the [Policy Engine OpenAPI spec](policy-engine-openapi.yaml) for the `conditionalEdges` format.
 
-The series of steps that the Cluster Version Operator follows is detailed below:
+An administrator or external automation requests an update by setting `spec.desiredUpdate`, and CVO reconciles the cluster toward that release.
 
-1. CVO sleeps for a set duration of time plus some jitter.
-2. CVO checks in to the upstream Policy Engine, downloading the latest update graph for the channel to which it’s subscribed.
-3. CVO determines the next update(s) in the graph and writes them to the "available updates" field in its Operator custom resource.
-    1. If there are no updates available, CVO goes back to step 1.
-4. If automatic updates are enabled, CVO writes the newest update into the "desired update" field in its Operator custom resource.
-5. CVO waits for the "desired update" field in its Operator custom resource to be set to something other than its current version.
-6. CVO checks the separately published signature for the release image digest before downloading the remote payload. By default, a failed check stops the update. A forced update can proceed after a failed check.
-7. CVO instructs the local container runtime to download the image specified in the "desired update" field.
-8. CVO validates that the downloaded image can be applied to the currently running version by inspecting `release-metadata`.
-    1. If the image cannot be applied, it is removed from the local system and CVO goes back to step 1.
-9. CVO applies the deployment for itself, triggering Kubernetes to replace CVO with a newer version.
-10. CVO applies the remainder of the deployments from the downloaded image, in order, triggering the SLOs to begin updating.
-11. CVO waits for all of the SLOs to report that they are in a done state.
-12. CVO goes back to step 1.
+1. If the requested update specifies a version alone, CVO resolves it to a release image pull spec.
+2. CVO checks the separately published signature for the release image digest before downloading the remote payload. By default, a failed check stops the update. A forced update can proceed after a failed check.
+3. CVO creates a pod to pull the image and extract its manifests and metadata. It validates the extracted payload and checks update preconditions.
+4. CVO applies the manifests in runlevel order and checks readiness before proceeding to the next runlevel. It records progress and completion in the `ClusterVersion` status.
+
+See the [OpenShift update workflow](https://docs.redhat.com/en/documentation/red_hat_openshift/4.22/upgrade-update_process_workflow) for details.
 
 
 ## Channels ##
@@ -99,7 +91,7 @@ An OpenShift cluster on the fast channel:
 
 ### Response ###
 
-The response from the policy engine will conform to the [Cincinnati Graph API response](cincinnati.md#response). The Cluster Version Operator will parse the graph from the response and choose the most recent version available.
+The OpenShift Policy Engine returns a [Cincinnati update graph](cincinnati.md#response). CVO uses it to determine update recommendations for the installed release, as described in the [Update Process](#update-process).
 
 
 ## Update Format ##
