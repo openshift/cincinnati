@@ -165,68 +165,123 @@ $ cat release-manifests/image-references | head -n 10
 
 ## Update Image's Architecture ##
 
-The architecture of a release image is determined by the following algorithm:
+Graph Builder uses the registry manifest to determine the image's architecture. It then checks the image's release metadata to see if the image is a single-architecture shard of a multi-architecture release.
 
-- check if it is a manifest list of length > 1 by [media-types](https://github.com/openshift/docker-distribution/blob/main/docs/spec/manifest-v2-2.md#media-types).
+```mermaid
+flowchart TD
+    payload["Release image reference"] --> manifest{"Manifest list?"}
+    manifest -->|Yes| entries{"How many entries?"}
+    manifest -->|No| image["Use the registry-derived architecture; Use the image's digest"]
+    entries -->|One| single["Use the sole entry's platform architecture<br/>Use the sole entry's digest"]
+    entries -->|More than one| multi["Use multi as the architecture<br/>Use the last entry's digest"]
+    entries -->|None| skip["Skip image"]
+    image --> extract["Look for metadata in the image identified by the digest"]
+    single --> extract
+    multi --> extract
+    extract --> found{"Do the image layers contain<br/>release-manifests/release-metadata?"}
+    found -->|No| skip
+    found -->|Yes| shard{"Does release.openshift.io/architecture say multi<br/>and the registry-derived architecture above differ from multi?"}
+    shard -->|Yes| skip
+    shard -->|No| keep["Keep the release with its architecture"]
+```
 
-  ```console
-  ### manifest list quay.io/openshift-release-dev/ocp-release:4.15.5-multi
-  $ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi | grep content-type
-  content-type: application/vnd.docker.distribution.manifest.list.v2+json
+### Digest for a tag
 
-  $ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi | jq '.manifests|length'
-  4
+For `quay.io/openshift-release-dev/ocp-release:<tag>`, read the `docker-content-digest` header or hash the manifest response body.
 
-  ### manifest list for quay.io/openshift-release-dev/ocp-release:4.15.5-s390x ---> image manifest format
-  $ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-s390x | grep content-type
-  content-type: application/vnd.docker.distribution.manifest.v1+json
+```console
+$ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' 'https://quay.io/v2/openshift-release-dev/ocp-release/manifests/<tag>' | grep docker-content-digest
 
-  $ curl -sH 'Accept: application/vnd.docker.distribution.manifest.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-s390x | jq -r .config.digest
+### quay.io/openshift-release-dev/ocp-release:4.15.5-s390x
+$ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' 'https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-s390x' | grep docker-content-digest
+docker-content-digest: sha256:0aa6dd862d7c6eec317c2ad70e578fc664d8d58da3e74558827e954bf75304a4
+### or
+$ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' 'https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-s390x' | sha256sum
+0aa6dd862d7c6eec317c2ad70e578fc664d8d58da3e74558827e954bf75304a4  -
+
+### Either command works for a manifest list: quay.io/openshift-release-dev/ocp-release:4.15.5-multi
+$ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' 'https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi' | grep docker-content-digest
+docker-content-digest: sha256:f01a5526f5ca742399d7f24e415b552740a210f9394d454d249a90172bda7b63
+$ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' 'https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi' | sha256sum
+f01a5526f5ca742399d7f24e415b552740a210f9394d454d249a90172bda7b63  -
+```
+
+### Manifest list
+
+How to check if an image pull spec is a manifest list?
+
+Given `quay.io/openshift-release-dev/ocp-release:<tag>` or `quay.io/openshift-release-dev/ocp-release@<digest>`, check the content-type header:
+
+```console
+$ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' 'https://quay.io/v2/openshift-release-dev/ocp-release/manifests/<tag|digest>' | grep content-type
+
+### manifest
+$ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-s390x | grep content-type
+content-type: application/vnd.docker.distribution.manifest.v2+json
+
+### manifest list
+$ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi | grep content-type
+content-type: application/vnd.docker.distribution.manifest.list.v2+json
+
+### length of manifest list's entries
+$ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi | jq '.manifests|length'
+4
+
+### arch and digest of manifest list's entries
+$ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi | jq '.manifests[]| {platform_architecture: .platform.architecture,digest: .digest}'
+{
+  "platform_architecture": "amd64",
+  "digest": "sha256:c07f82ae6a59893a4a3c5f2780fbe931382a737f23fe580fb3d2a07b7fd011f5"
+}
+{
+  "platform_architecture": "ppc64le",
+  "digest": "sha256:4a7c0f888b0a89157d7e9f48df55a361a9bfc009f63be560de79c24aa8acf8d0"
+}
+{
+  "platform_architecture": "s390x",
+  "digest": "sha256:f5365e8eda348e162bdadac46bbefdf419f5d50a07db8a5b1cfdf96ef50bf159"
+}
+{
+  "platform_architecture": "arm64",
+  "digest": "sha256:15a384b58264c3c8f938cb258cfffb9abc9561775db0d0585caeeaf41e79bd8e"
+}
+```
+
+### The registry-derived architecture
+
+```console
+### architecture of the s390x shard of 4.15.5-multi
+$ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/sha256:f5365e8eda348e162bdadac46bbefdf419f5d50a07db8a5b1cfdf96ef50bf159 | jq -r .config.digest
+sha256:4373aeaa2ca300e6c9760df4f0e1d004e5b3f7c3841aa7d3aef9d8d9892fd0a4
+$ curl -sL https://quay.io/v2/openshift-release-dev/ocp-release/blobs/sha256:4373aeaa2ca300e6c9760df4f0e1d004e5b3f7c3841aa7d3aef9d8d9892fd0a4 | jq -r .architecture
+s390x
+
+### architecture of 4.15.5-s390x
+$ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-s390x | jq -r .config.digest
   sha256:f248e9ed76c19e97844606ba3454e7335f1510230a8b8aafd663c9c869332aa0
 
-  $ curl -sL https://quay.io/v2/openshift-release-dev/ocp-release/blobs/sha256:f248e9ed76c19e97844606ba3454e7335f1510230a8b8aafd663c9c869332aa0 | jq -r .architecture
+$ curl -sL https://quay.io/v2/openshift-release-dev/ocp-release/blobs/sha256:f248e9ed76c19e97844606ba3454e7335f1510230a8b8aafd663c9c869332aa0 | jq -r .architecture
   s390x
-  ```
+```
 
-* If it is a manifest list of `length > 1`, then the architecture is `multi`. 
+### The architecture embedded in release-metadata
 
-* If `length == 1` which is an very uncommon case in practice, it is counted as single-arch whose architecture can be calculated by the following command:
+Even if [the registry derived architecture](#the-registry-derived-architecture) is `s390x`, it is actually the `s390x` shard for `multi` (the Graph Builder ignores such releases):
 
-  ```console
-  $ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi | jq '.manifests[0].platform.architecture'
-  ```
+```console
+$ shard_dir=$(mktemp -d) &&
+  oc image extract quay.io/openshift-release-dev/ocp-release@sha256:f5365e8eda348e162bdadac46bbefdf419f5d50a07db8a5b1cfdf96ef50bf159 --path "/release-manifests/:${shard_dir}/" &&
+  jq -r '.metadata."release.openshift.io/architecture"' "${shard_dir}/release-metadata"
+multi
+```
 
-* If it is an image, its architecture is showed in its blob like `s390x` in the last twos commands above unless `release-manifests/release-metadata` [extracted from the release image](#update-image) indicates otherwise:
+Extract `4.15.5-s390x` into a separate temporary directory. Graph Builder keeps this release because its release metadata lacks the `multi` marker.
 
-  ```console
-  $ jq -r '.metadata."release.openshift.io/architecture"' release-manifests/release-metadata
-  multi
-  ```
-
-  It is to rule out the noise from the multi's per-arch shards. E.g.,
-
-  ```console
-  ### get the digest for the ppc64le shard
-  $ curl -sH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/4.15.5-multi | jq -r '.manifests[]|select(.platform.architecture=="ppc64le")|.digest'
-  sha256:4a7c0f888b0a89157d7e9f48df55a361a9bfc009f63be560de79c24aa8acf8d0
-
-  $ curl -sIH 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/sha256:4a7c0f888b0a89157d7e9f48df55a361a9bfc009f63be560de79c24aa8acf8d0 | grep content-type
-  content-type: application/vnd.docker.distribution.manifest.v2+json
-
-  $ curl -sH 'Accept: application/vnd.docker.distribution.manifest.v2+json' https://quay.io/v2/openshift-release-dev/ocp-release/manifests/sha256:4a7c0f888b0a89157d7e9f48df55a361a9bfc009f63be560de79c24aa8acf8d0 | jq -r .config.digest
-  sha256:ba2c81793c38caa70f19a1e4ac1a960043dfd326936875e51c1fbab5d54e0b89
-
-  $ curl -sL https://quay.io/v2/openshift-release-dev/ocp-release/blobs/sha256:ba2c81793c38caa70f19a1e4ac1a960043dfd326936875e51c1fbab5d54e0b89 | jq -r .architecture
-  ppc64le
-  ```
-
-  Even if the last three commands above show that it is an image for `ppc64le`, it is actually the `ppc64le` shard for `multi`:
-
-  ```console
-  $ mkdir -p ./release-manifests
-  $ oc image extract quay.io/openshift-release-dev/ocp-release@sha256:4a7c0f888b0a89157d7e9f48df55a361a9bfc009f63be560de79c24aa8acf8d0 --path /release-manifests/:./release-manifests/
-  $ jq -r '.metadata."release.openshift.io/architecture"' release-manifests/release-metadata
-  multi
-  ```
+```console
+$ release_dir=$(mktemp -d) &&
+  oc image extract quay.io/openshift-release-dev/ocp-release:4.15.5-s390x --path "/release-manifests/:${release_dir}/" &&
+  jq -r '.metadata."release.openshift.io/architecture"' "${release_dir}/release-metadata"
+null
+```
 
 [image-config-properties]: https://github.com/opencontainers/image-spec/blob/v1.0.1/config.md#properties
