@@ -21,7 +21,7 @@ Shipped OpenShift releases remain in the upstream graph because their payload im
 * **Payloads declare transitions** - In order to ensure the integrity of updates, the declared transitions (a window into the overall DAG) should remain a part of the update payload. Coupling the declaration of valid transitions allows the client to validate that the update was intended for the currently running release. This also makes the future maintenance of a project easier if the DAG can be committed alongside the code. This coupling is the result of the fact that the DAG is really just an easy-to-parse declaration of the intention of the implementation.
 * **Decouple payload delivery** - By decoupling the payload delivery mechanism from Cincinnati, it allows many different forms of payload and their delivery to be supported. The Cincinnati server is able to provide metadata about payloads in a uniform manner but leaves the retrieval up to each of the clients.
 * **Graph Builder combines two sources** - Release images supply the releases and their declared transitions. Graph-Data supplies channel membership and edge policy.
-* **Payload digest and signature is self contained** - If the payload contains its digest and signature, the cluster will be able to verify the authenticity of the payload without any additional metadata. This is a requirement for offline installations since clusters in these environments won’t communicate with the root Policy Engines.
+* **Release signatures are published separately** - CVO uses trusted public keys to check the signature for the release image digest before downloading the payload.
 * **Each graph API endpoint represents a single product** - All of the versions and channels in a graph are expected to refer to a related set of content, and all payloads can be assumed to be related.
 
 
@@ -39,9 +39,8 @@ The series of steps that the Cluster Version Operator follows is detailed below:
     1. If there are no updates available, CVO goes back to step 1.
 4. If automatic updates are enabled, CVO writes the newest update into the "desired update" field in its Operator custom resource.
 5. CVO waits for the "desired update" field in its Operator custom resource to be set to something other than its current version.
-6. CVO instructs the local container runtime to download the image specified in the "desired update" field.
-7. CVO validates the digest in the downloaded image and verifies that it was signed by the private half of one of its hard coded keys.
-    1. If the image is invalid, it is removed from the local system and CVO goes back to step 1.
+6. CVO checks the separately published signature for the release image digest before downloading the remote payload. By default, a failed check stops the update. A forced update can proceed after a failed check.
+7. CVO instructs the local container runtime to download the image specified in the "desired update" field.
 8. CVO validates that the downloaded image can be applied to the currently running version by inspecting `release-metadata`.
     1. If the image cannot be applied, it is removed from the local system and CVO goes back to step 1.
 9. CVO applies the deployment for itself, triggering Kubernetes to replace CVO with a newer version.
