@@ -1,18 +1,26 @@
 # Cincinnati in OpenShift #
 
-OpenShift will make use of the [Cincinnati update scheme](cincinnati.md) to provide over-the-air updates to all clusters. Because Cincinnati is a generic scheme, OpenShift specifics will need to be defined. This document serves to document those specifics, which include: the Quay Graph Builder, OpenShift Policy Engine, update payload format, and client update protocol.
+OpenShift will make use of the [Cincinnati update scheme](cincinnati.md) to provide over-the-air updates to all clusters. Because Cincinnati is a generic scheme, OpenShift specifics will need to be defined. This document serves to document those specifics, which include: the OpenShift Graph Builder, OpenShift Policy Engine, update payload format, and client update protocol.
 
 <figure align="center">
-  <img src="figures/openshift-1.svg" alt="Figure 1: An overview of the relationships between the Cincinnati components within OpenShift" />
+  <img src="figures/openshift-1.svg" alt="Quay and cincinnati-graph-data feed the OpenShift Graph Builder, which supplies the graph to Policy Engine. OpenShift clusters get the update graph from Policy Engine and release images from Quay." />
   <figcaption>Figure 1: An overview of the relationships between the Cincinnati components within OpenShift</figcaption>
 </figure>
+
+Graph Builder reads `release-manifests/release-metadata` from OpenShift release images in Quay. Each release becomes a node in the update graph, and its `previous` and `next` fields declare the initial update paths.
+
+Graph Builder combines that release metadata with [cincinnati-graph-data](https://github.com/openshift/cincinnati-graph-data). The `channels/` directory defines which releases belong to each channel. The OpenShift Policy Engine receives the upstream graph, filters it for the requested [channel](#channels) and [architecture](#update-images-architecture), and serves the resulting graph to the client.
+
+Rules in `blocked-edges/` either remove update paths from the graph or make them conditional by moving them from `edges` to `conditionalEdges`. Removing all applicable rules restores an existing path to `edges` as an unconditional update. [Graph-Data edge rules](https://github.com/openshift/cincinnati-graph-data#block-edges)
+
+Shipped OpenShift releases remain in the upstream graph because their payload images are retained in Quay.io. Every shipped release should eventually have a path to a newer version. [Cincinnati examples](cincinnati.md#examples)
 
 
 ## Key Decisions ##
 
 * **Payloads declare transitions** - In order to ensure the integrity of updates, the declared transitions (a window into the overall DAG) should remain a part of the update payload. Coupling the declaration of valid transitions allows the client to validate that the update was intended for the currently running release. This also makes the future maintenance of a project easier if the DAG can be committed alongside the code. This coupling is the result of the fact that the DAG is really just an easy-to-parse declaration of the intention of the implementation.
 * **Decouple payload delivery** - By decoupling the payload delivery mechanism from Cincinnati, it allows many different forms of payload and their delivery to be supported. The Cincinnati server is able to provide metadata about payloads in a uniform manner but leaves the retrieval up to each of the clients.
-* **Payload availability declared in Quay** - Using Quay’s image labels to annotate images allows Quay to be treated as the sole source of truth for the Graph Builders.
+* **Graph Builder combines two sources** - Release images supply the releases and their declared transitions. Graph-Data supplies channel membership and edge policy.
 * **Payload digest and signature is self contained** - If the payload contains its digest and signature, the cluster will be able to verify the authenticity of the payload without any additional metadata. This is a requirement for offline installations since clusters in these environments won’t communicate with the root Policy Engines.
 * **Each graph API endpoint represents a single product** - All of the versions and channels in a graph are expected to refer to a related set of content, and all payloads can be assumed to be related.
 
@@ -42,17 +50,7 @@ The series of steps that the Cluster Version Operator follows is detailed below:
 12. CVO goes back to step 1.
 
 
-## OpenShift Policy Engine ##
-
-The Policy Engine used by OpenShift is responsible for selectively serving updates to every cluster. It uses a number of inputs to help shape the graph that is served to each client.
-
-
-### Tollbooth ###
-
-Tollbooth is an internal Red Hat service which can be used to associate a cluster with the customer who owns it. Whenever a cluster requests the update graph, Policy Engine looks up the customer by cluster ID and uses this to potentially influence the graph via metadata associated with the cluster, customer, or system as a whole. This may be used in the future to serve specific hotfixes to particular customers.
-
-
-### Channels ###
+## Channels ##
 
 Each OpenShift cluster subscribes to a particular channel of updates. Channels may be used to vary the frequency of updates and the stability of those updates. For example, a release can appear in a fast channel before it is promoted to a stable channel.
 
@@ -69,16 +67,14 @@ A release can be approved for one channel while approval for another channel is 
 
 Before Beta approves `1.1.1`, the channel includes `1.0.0` and `1.2.0` with no update path between them. Approving `1.1.1` adds the release to the Beta graph along with its existing upstream edges to and from other Beta releases. In this example, those are the incoming edge from `1.0.0` and the outgoing edge to `1.2.0`.
 
-OpenShift stores the data about the channels and the releases in these channels in [cincinnati-graph-data](https://github.com/openshift/cincinnati-graph-data) which, together with releases in Quay, forms the data store for the Cincinnati implementation for OpenShift to determine the update graph.
-
 <a name="version-filtering"><sup>1</sup></a> When a request supplies `version`, a graph containing that release and the releases reachable from it would suffice to show the cluster's update paths. A client looking only for its next update would need just that release and its immediate update targets. Both response shapes would require a change to the current implementation.
 
-### Client API ###
+## Client API ##
 
 The policy engine client API conforms to the [Cincinnati Graph API](cincinnati.md#graph-api). The Cluster Version Operator running within the cluster will periodically call this client API to determine whether or not an update is available. The format of this request and response is detailed below.
 
 
-#### Request ####
+### Request ###
 
 HTTP GET requests to `/graph` are used to fetch updates from the policy engine with the following URL parameters:
 
@@ -93,7 +89,7 @@ See [openapiv3.json](../../policy-engine/src/openapiv3.json) for the complete AP
 Note that any parameters undefined in the above table are ignored and do not trigger errors in the response.
 There is no way to express _allow/disable unknown query parameters_ in the OpenAPI specs [OpenAPI-Specification/issues/2511](https://github.com/OAI/OpenAPI-Specification/issues/2511) at the moment.
 
-##### Example ######
+#### Example ####
 
 An OpenShift cluster on the fast channel:
 
@@ -102,7 +98,7 @@ An OpenShift cluster on the fast channel:
 ```
 
 
-#### Response ####
+### Response ###
 
 The response from the policy engine will conform to the [Cincinnati Graph API response](cincinnati.md#response). The Cluster Version Operator will parse the graph from the response and choose the most recent version available.
 
@@ -124,7 +120,7 @@ $ curl -s 'https://api.openshift.com/api/upgrades_info/graph?channel=candidate-4
 }
 ```
 
-The image field references the Update Image which contains the actual update to be applied by the cluster.
+The `payload` field references the Update Image which contains the actual update to be applied by the cluster.
 
 
 ## Update Image ##
