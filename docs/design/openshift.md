@@ -54,40 +54,24 @@ Tollbooth is an internal Red Hat service which can be used to associate a cluste
 
 ### Channels ###
 
-Each OpenShift cluster subscribes to a particular channel of updates. Channels may be used to vary the frequency of updates and the stability of those updates. For example, updates may initially roll out to a "fast" channel and later roll out to a "slow" channel once the update is verified to be stable.
+Each OpenShift cluster subscribes to a particular channel of updates. Channels may be used to vary the frequency of updates and the stability of those updates. For example, a release can appear in a fast channel before it is promoted to a stable channel.
 
-The Policy Engine represents these channels as a series of pointers to particular versions within the update graph. This pointer serves as a target version for all clusters on a particular channel. The following demonstrates how different clients would view the update graph:
+Each channel lists the release versions approved for that channel. The Graph Builder annotates releases with their channel memberships. You can see this metadata in the [sample traversal output](cincinnati.md#example-1). The OpenShift Policy Engine keeps releases that match the requested channel and architecture. Among the upstream paths for the requested architecture, an update path is included in the channel graph if and only if both endpoint releases belong to that channel.
 
-<figure align="center">
-  <img src="figures/openshift-2.svg" alt="Figure 2: The view of the update graph from a client in the Beta channel" />
-  <figcaption>Figure 2: The view of the update graph from a client in the Beta channel</figcaption>
-</figure>
+For a given upstream graph, clients requesting the same channel and architecture receive the same graph regardless of the supplied `version`.<sup>[1](#version-filtering)</sup> The returned graph can have multiple roots or leaves. The Cluster Version Operator finds its current release in the response and follows its outgoing edges to identify immediate update options.
 
-<figure align="center">
-  <img src="figures/openshift-3.svg" alt="Figure 3: The view of the update graph from a client in the Alpha channel" />
-  <figcaption>Figure 3: The view of the update graph from a client in the Alpha channel</figcaption>
-</figure>
-
-The graphs served by the Policy Engine will always have a single root node (equal to the cluster’s current version) and a single leaf node (equal to the channel target). There may be any number of nodes between the root and the leaf, so the Cluster Version Operator will choose the newest version if it encounters a choice. Because there is a single leaf in the graph, every choice is valid and won’t leave the cluster in a state where it cannot update to the channel target. Above, in Figure 3, the Cluster Version Operator will opt to update from `1.0.0` to `1.3.0` (because `1.3.0` is newer than `1.1.0` and `1.1.1`) but both `1.1.0` and `1.1.1` are also valid options.
-
-Every release in the graph is annotated with its approved channels. In order for the update to be included in the graph for a particular channel, it must be approved for that channel. This is done to prevent a release destined for a less stable channel from being served to a cluster subscribed to a more stable channel. The following helps demonstrate this:
+A release can be approved for one channel while approval for another channel is pending. In Figure 2, the red fill highlights a serious bug in `1.1.0`. Beta leaves `1.1.0` out and approves `1.1.1`, which fixes the bug. Red dots mark Alpha membership and blue dots mark Beta membership.
 
 <figure align="center">
-  <img src="figures/openshift-4.svg" alt="Figure 4: The view of the update graph from a client in the Beta channel" />
-  <figcaption>Figure 4: The view of the update graph from a client in the Beta channel</figcaption>
+  <img src="figures/openshift-channel-membership.svg" alt="The upstream graph has paths from 1.0.0 through either 1.1.0 or 1.1.1 to 1.2.0. All four releases belong to Alpha. Beta excludes 1.1.0, which has a serious bug fixed in 1.1.1." />
+  <figcaption>Figure 2. Alpha and Beta memberships in the upstream graph</figcaption>
 </figure>
 
-<figure align="center">
-  <img src="figures/openshift-5.svg" alt="Figure 5: The view of the update graph from a client in the Alpha channel" />
-  <figcaption>Figure 5: The view of the update graph from a client in the Alpha channel</figcaption>
-</figure>
-
-Above, in Figure 4, the Beta channel does not include 1.1.0 in the update graph because it hasn’t been approved.
-For example, this may be because a bug was discovered in 1.1.0 and fixed in 1.1.1 before rolling out to the Beta channel.
-For release issues serious enough to warrent exclusion from the Beta channel, the Alpha-channel edge will also be removed to avoid funneling Alpha clusters to the degraded release.
-However, the degraded release will remain in the Alpha channel to allow existing clusters to upgrade away from it.
+Before Beta approves `1.1.1`, the channel includes `1.0.0` and `1.2.0` with no update path between them. Approving `1.1.1` adds the release to the Beta graph along with its existing upstream edges to and from other Beta releases. In this example, those are the incoming edge from `1.0.0` and the outgoing edge to `1.2.0`.
 
 OpenShift stores the data about the channels and the releases in these channels in [cincinnati-graph-data](https://github.com/openshift/cincinnati-graph-data) which, together with releases in Quay, forms the data store for the Cincinnati implementation for OpenShift to determine the update graph.
+
+<a name="version-filtering"><sup>1</sup></a> When a request supplies `version`, a graph containing that release and the releases reachable from it would suffice to show the cluster's update paths. A client looking only for its next update would need just that release and its immediate update targets. Both response shapes would require a change to the current implementation.
 
 ### Client API ###
 

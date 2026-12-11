@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="220" viewBox="0 0 440 220">
+  <title>Alpha and Beta memberships after Beta approves 1.1.1</title>
+  <defs>
+    <marker id="upgrade" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#333" />
+    </marker>
+  </defs>
+
+  <g fill="#f4f4f4" stroke="#777">
+    <rect x="107" y="24" width="76" height="30" rx="4" />
+    <rect x="20" y="98" width="76" height="30" rx="4" fill="#ff8080" />
+    <rect x="194" y="98" width="76" height="30" rx="4" />
+    <rect x="107" y="172" width="76" height="30" rx="4" />
+  </g>
+  <g fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#upgrade)">
+    <path d="M132 54 L58 98" />
+    <path d="M158 54 L232 98" />
+    <path d="M58 128 L145 172" />
+    <path d="M232 128 L164 172" />
+  </g>
+
+  <g fill="#222" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="145" y="44">1.0.0</text>
+    <text x="58" y="118">1.1.0</text>
+    <text x="232" y="118">1.1.1</text>
+    <text x="145" y="192">1.2.0</text>
+  </g>
+  <g fill="#c74b50">
+    <circle cx="117" cy="24" r="6" />
+    <circle cx="30" cy="98" r="6" />
+    <circle cx="204" cy="98" r="6" />
+    <circle cx="117" cy="172" r="6" />
+    <circle cx="340" cy="99" r="6" />
+  </g>
+  <g fill="#397bad">
+    <circle cx="132" cy="24" r="6" />
+    <circle cx="219" cy="98" r="6" />
+    <circle cx="132" cy="172" r="6" />
+    <circle cx="340" cy="127" r="6" />
+  </g>
+  <g fill="#222" font-family="sans-serif" font-size="15">
+    <text x="355" y="104">Alpha</text>
+    <text x="355" y="132">Beta</text>
+  </g>
+</svg>
