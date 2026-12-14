@@ -863,6 +863,7 @@ dependencies = [
  "serde_derive",
  "serde_json",
  "tar",
+ "tempfile",
  "thiserror 1.0.69",
  "tokio",
  "url",
@@ -4015,9 +4016,9 @@ dependencies = [
 
 [[package]]
 name = "tar"
-version = "0.4.44"
+version = "0.4.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d863878d212c87a19c1a610eb53bb01fe12951c0501cf5a0d65f724914a667a"
+checksum = "371538b942cd836601a670383ddda29bd103594ebfeec5b0aa66e3de8365287c"
 dependencies = [
  "filetime",
  "libc",

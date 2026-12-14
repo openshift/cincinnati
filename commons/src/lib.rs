@@ -179,6 +179,7 @@ pub async fn create_tar(output_path: Box<Path>, data_path: Box<Path>) -> Result<
     let tar_gz = File::create(output_path)?;
     let enc = GzEncoder::new(tar_gz, Compression::default());
     let mut tar = tar::Builder::new(enc);
+    tar.follow_symlinks(false);
     tar.append_dir_all(".", data_path)?;
     let tar_status = tar.finish();
     if tar_status.is_err() {
@@ -228,6 +229,68 @@ pub fn api_response_error(req: &HttpRequest, e: GraphError) -> GraphError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn create_tar_preserves_symlinks_without_reading_targets() {
+        use flate2::read::GzDecoder;
+        use std::fs;
+        use std::io::Read;
+        use std::os::unix::fs::symlink;
+
+        let workspace = tempfile::tempdir().unwrap();
+        let source = workspace.path().join("source");
+        let outside = workspace.path().join("outside");
+        fs::create_dir(&source).unwrap();
+        fs::create_dir(&outside).unwrap();
+        fs::write(source.join("version"), "1.2.3").unwrap();
+        fs::write(outside.join("secret"), "outside data").unwrap();
+
+        let links = [
+            ("file-link", Path::new("../outside/secret").to_path_buf()),
+            ("dir-link", outside),
+        ];
+        for (name, target) in &links {
+            symlink(target, source.join(name)).unwrap();
+        }
+
+        let output = workspace.path().join("graph-data.tar.gz");
+        futures::executor::block_on(create_tar(
+            output.clone().into_boxed_path(),
+            source.into_boxed_path(),
+        ))
+        .unwrap();
+
+        let mut archive = tar::Archive::new(GzDecoder::new(File::open(output).unwrap()));
+        let mut entries = HashSet::new();
+        for entry in archive.entries().unwrap() {
+            let mut entry = entry.unwrap();
+            let path = entry.path().unwrap().into_owned();
+            let name = path.strip_prefix(".").unwrap_or(&path);
+            entries.insert(name.to_path_buf());
+            if name == Path::new("version") {
+                assert!(entry.header().entry_type().is_file());
+                let mut contents = String::new();
+                entry.read_to_string(&mut contents).unwrap();
+                assert_eq!(contents, "1.2.3");
+            } else if let Some((_, target)) = links.iter().find(|(link, _)| name == Path::new(link))
+            {
+                assert!(entry.header().entry_type().is_symlink(), "{:?}", name);
+                assert_eq!(
+                    entry.link_name().unwrap().as_deref(),
+                    Some(target.as_path())
+                );
+                assert_eq!(entry.size(), 0);
+            } else {
+                assert!(entry.header().entry_type().is_dir() && name.as_os_str().is_empty());
+            }
+        }
+        assert_eq!(entries.len(), 4);
+        assert!(entries.contains(Path::new("version")));
+        for (name, _) in &links {
+            assert!(entries.contains(Path::new(name)));
+        }
+    }
 
     #[test]
     fn test_parse_path_prefix() {
