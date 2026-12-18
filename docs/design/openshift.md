@@ -101,7 +101,7 @@ HTTP GET requests to `/graph` are used to fetch updates from the policy engine w
 |   Key   | Optional | Description                                                                                                                                             |
 |:-------:|:--------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------|
 | arch    | optional | [the architecture identifier][image-config-properties] for the currently installed cluster, or `multi` for payloads that support heterogeneous clusters |
-| version | optional | the version number of the currently installed cluster                                                                                                   |
+| version | optional | the version of the currently installed cluster (a semver string, e.g. `4.15.5` or `4.15.5-rc.0`); when provided, the returned graph is trimmed to that release and its direct update candidates (one hop) |
 | channel | required | the name of the channel to which this cluster is subscribed                                                                                             |
 |   id    | optional | the unique identifier (UUID v4) of the cluster                                                                                                          |
 
@@ -116,6 +116,8 @@ An OpenShift cluster on the fast channel:
 ```
 /graph?version=4.0.3&channel=fast&id=ceb3b0bb-c689-4db9-bb6a-0122237e33fd
 ```
+
+When `version` is provided, the returned graph is trimmed to that release and its direct update candidates — its DAG children and the targets of conditional edges originating from it — rather than the full channel graph. This is a one-hop view; it is not sufficient for computing update paths between arbitrary releases.
 
 
 #### Response ####

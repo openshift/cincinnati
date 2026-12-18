@@ -24,7 +24,7 @@
                 {
                     "in": "query",
                     "name": "version",
-                    "description": "The current version of the cluster.",
+                    "description": "The current version of the cluster, as any semver.org-valid string. Build metadata in the version parameter is accepted and ignored — the response for \"1.0.0-alpha+001\" is the same as for \"1.0.0-alpha\". Malformed values are rejected with HTTP 400. When provided, the returned graph is trimmed to the requested release and its direct update candidates: its DAG children and the targets of conditional edges originating from it. This is a one-hop view; it is not sufficient for computing update paths between arbitrary releases.",
                     "schema": {
                         "$ref": "#/components/schemas/Version"
                     }
@@ -115,7 +115,7 @@
                 {
                     "in": "query",
                     "name": "version",
-                    "description": "The current version of the cluster.",
+                    "description": "The current version of the cluster, as any semver.org-valid string. Build metadata in the version parameter is accepted and ignored — the response for \"1.0.0-alpha+001\" is the same as for \"1.0.0-alpha\". Malformed values are rejected with HTTP 400. When provided, the returned graph is trimmed to the requested release and its direct update candidates: its DAG children and the targets of conditional edges originating from it. This is a one-hop view; it is not sufficient for computing update paths between arbitrary releases.",
                     "schema": {
                         "$ref": "#/components/schemas/Version"
                     }
