@@ -89,10 +89,85 @@ impl InternalPlugin for VersionFilterPlugin {
             .into());
         }
 
-        // Matching and trimming is implemented in the next step; valid input
-        // passes through unchanged for now.
-        Ok(internal_io)
+        let mut graph = internal_io.graph;
+
+        let matched = graph.find_by_fn_mut(|release| release.version() == version);
+
+        if matched.is_empty() {
+            self.not_found_total.inc();
+            trace!(
+                "requested version '{}' not found in graph; returning empty graph",
+                version
+            );
+            let all: Vec<(cincinnati::ReleaseId, String)> = graph.find_by_fn_mut(|_| true);
+            let removed = delete_releases(&mut graph, all);
+            trace!("removed {} releases", removed);
+            return Ok(InternalIO {
+                graph,
+                parameters: internal_io.parameters,
+            });
+        }
+
+        // Collect kept ids: the matched nodes, their DAG children, and the targets
+        // of conditional edges originating from the requested version.
+        let mut kept: Vec<cincinnati::ReleaseId> =
+            matched.iter().map(|(id, _)| id.clone()).collect();
+
+        for (id, _) in &matched {
+            kept.extend(
+                graph
+                    .next_releases(id)
+                    .map(|(_, node_index, _)| cincinnati::ReleaseId(node_index)),
+            );
+        }
+
+        if let Some(ce) = graph.conditional_edges.as_ref() {
+            let mut target_versions = std::collections::HashSet::new();
+            for group in ce {
+                for edge in &group.edges {
+                    if edge.from == version {
+                        target_versions.insert(edge.to.clone());
+                    }
+                }
+            }
+            if !target_versions.is_empty() {
+                let targets =
+                    graph.find_by_fn_mut(|release| target_versions.contains(release.version()));
+                kept.extend(targets.into_iter().map(|(id, _)| id));
+            }
+        }
+
+        // Remove everything that is not kept.
+        let all = graph.find_by_fn_mut(|_| true);
+        let to_remove: Vec<(cincinnati::ReleaseId, String)> = all
+            .into_iter()
+            .filter(|(id, _)| !kept.iter().any(|kept_id| kept_id == id))
+            .collect();
+        let removed = delete_releases(&mut graph, to_remove);
+        trace!("removed {} releases", removed);
+
+        Ok(InternalIO {
+            graph,
+            parameters: internal_io.parameters,
+        })
     }
+}
+
+/// Removes the given releases from the graph and prunes conditional edges
+/// referencing the removed versions. Returns the number of removed releases.
+fn delete_releases(
+    graph: &mut cincinnati::Graph,
+    to_remove: Vec<(cincinnati::ReleaseId, String)>,
+) -> usize {
+    let removed_versions: std::collections::HashSet<String> = to_remove
+        .iter()
+        .map(|(_, version)| version.clone())
+        .collect();
+    let removed = graph.remove_releases(to_remove.into_iter().map(|(id, _)| id).collect());
+    if let Some(ce) = graph.conditional_edges.as_mut() {
+        crate::conditional_edges::remove_versions_from_conditional_edges(ce, &removed_versions);
+    }
+    removed
 }
 
 #[cfg(test)]
@@ -168,5 +243,357 @@ mod tests {
             assert!(result.is_ok(), "expected Ok for version '{}'", good);
             assert_eq!(result.unwrap().graph, input_graph);
         }
+    }
+
+    fn sorted_versions(graph: &mut cincinnati::Graph) -> Vec<String> {
+        let mut versions = Vec::new();
+        graph
+            .iter_releases_mut(|release| {
+                versions.push(release.version().to_string());
+                Ok(())
+            })
+            .unwrap();
+        versions.sort();
+        versions
+    }
+
+    fn assert_conditional_edge_set(graph: &cincinnati::Graph, expected: &[(&str, &str)]) {
+        let ce = graph
+            .conditional_edges
+            .as_ref()
+            .expect("conditional edges missing");
+        let mut actual: Vec<(&str, &str)> = ce
+            .iter()
+            .flat_map(|group| group.edges.iter())
+            .map(|e| (e.from.as_str(), e.to.as_str()))
+            .collect();
+        actual.sort();
+        let mut expected_sorted: Vec<(&str, &str)> = expected.to_vec();
+        expected_sorted.sort();
+        assert_eq!(actual, expected_sorted);
+    }
+
+    fn run_plugin(
+        plugin: Box<VersionFilterPlugin>,
+        graph: cincinnati::Graph,
+        version: &str,
+    ) -> commons::prelude_errors::Fallible<cincinnati::Graph> {
+        let runtime = init_runtime().unwrap();
+        let future = plugin.run_internal(InternalIO {
+            graph,
+            parameters: [("version", version)]
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        });
+        runtime.block_on(future).map(|io| io.graph)
+    }
+
+    #[test]
+    fn unknown_version_returns_empty_graph_and_increments_metric() {
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1)]));
+
+        let registry = prometheus::Registry::new();
+        let plugin = Box::new(VersionFilterPlugin::try_new(Some(&registry)).unwrap());
+        let processed_graph = run_plugin(plugin, input_graph, "9.9.9").unwrap();
+
+        assert_eq!(processed_graph.releases_count(), 0);
+        assert_eq!(processed_graph.dag.edge_count(), 0);
+        assert!(matches!(&processed_graph.conditional_edges, Some(ce) if ce.is_empty()));
+
+        let gathered = registry.gather();
+        let family = gathered
+            .iter()
+            .find(|f| f.get_name() == "version_filter_not_found_total")
+            .expect("not-found counter not registered");
+        assert_eq!(family.get_metric()[0].get_counter().get_value(), 1.0);
+    }
+
+    #[test]
+    fn trims_to_matched_node_and_direct_children() {
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+            (2, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1), (1, 2)]));
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let mut processed_graph = run_plugin(plugin, input_graph, "1.0.0").unwrap();
+
+        assert_eq!(
+            sorted_versions(&mut processed_graph),
+            vec!["1.0.0", "2.0.0"]
+        );
+        assert_eq!(processed_graph.dag.edge_count(), 1);
+    }
+
+    #[test]
+    fn keeps_conditional_edge_targets_without_dag_edges() {
+        use crate::conditional_edges::{ConditionalEdge, ConditionalUpdateEdge};
+
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+            (2, [].iter().cloned().collect()),
+            (3, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let mut input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1)]));
+        input_graph.conditional_edges = Some(vec![ConditionalEdge {
+            edge_regex: ConditionalUpdateEdge::default(),
+            edges: vec![ConditionalUpdateEdge {
+                from: "0.0.0".to_string(),
+                to: "2.0.0".to_string(),
+            }],
+            risks: vec![],
+        }]);
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let mut processed_graph = run_plugin(plugin, input_graph, "0.0.0").unwrap();
+
+        // 3.0.0 is neither a DAG child nor a conditional target: it goes.
+        assert_eq!(
+            sorted_versions(&mut processed_graph),
+            vec!["0.0.0", "1.0.0", "2.0.0"]
+        );
+        assert_conditional_edge_set(&processed_graph, &[("0.0.0", "2.0.0")]);
+    }
+
+    #[test]
+    fn prunes_conditional_edges_partially_and_drops_emptied_groups() {
+        use crate::conditional_edges::{ConditionalEdge, ConditionalUpdateEdge};
+
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+            (2, [].iter().cloned().collect()),
+            (3, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let mut input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1), (2, 3)]));
+        input_graph.conditional_edges = Some(vec![
+            ConditionalEdge {
+                edge_regex: ConditionalUpdateEdge::default(),
+                edges: vec![
+                    ConditionalUpdateEdge {
+                        from: "0.0.0".to_string(),
+                        to: "1.0.0".to_string(),
+                    },
+                    ConditionalUpdateEdge {
+                        from: "2.0.0".to_string(),
+                        to: "3.0.0".to_string(),
+                    },
+                ],
+                risks: vec![],
+            },
+            ConditionalEdge {
+                edge_regex: ConditionalUpdateEdge::default(),
+                edges: vec![ConditionalUpdateEdge {
+                    from: "2.0.0".to_string(),
+                    to: "3.0.0".to_string(),
+                }],
+                risks: vec![],
+            },
+        ]);
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let processed_graph = run_plugin(plugin, input_graph, "0.0.0").unwrap();
+
+        // The first group keeps only the surviving edge; the second group disappears.
+        assert_eq!(
+            processed_graph
+                .conditional_edges
+                .as_ref()
+                .map(|ce| ce.len()),
+            Some(1),
+            "emptied group must be dropped"
+        );
+        assert_conditional_edge_set(&processed_graph, &[("0.0.0", "1.0.0")]);
+    }
+
+    #[test]
+    fn conditional_edges_from_pruned_origin_are_dropped() {
+        use crate::conditional_edges::{ConditionalEdge, ConditionalUpdateEdge};
+
+        // param = a leaf; its DAG parent is pruned, so a conditional edge
+        // originating from the pruned parent must be dropped.
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+            (2, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let mut input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1), (1, 2)]));
+        input_graph.conditional_edges = Some(vec![ConditionalEdge {
+            edge_regex: ConditionalUpdateEdge::default(),
+            edges: vec![ConditionalUpdateEdge {
+                from: "1.0.0".to_string(),
+                to: "2.0.0".to_string(),
+            }],
+            risks: vec![],
+        }]);
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let processed_graph = run_plugin(plugin, input_graph, "2.0.0").unwrap();
+
+        assert!(
+            processed_graph
+                .conditional_edges
+                .map(|ce| ce.is_empty())
+                .unwrap_or(true),
+            "edge from pruned origin must be dropped"
+        );
+    }
+
+    #[test]
+    fn abstract_and_concrete_match_are_both_kept() {
+        use cincinnati::{AbstractRelease, ConcreteRelease, Release};
+
+        let mut input_graph = cincinnati::Graph::default();
+        let abstract_id = input_graph.dag.add_node(Release::Abstract(AbstractRelease {
+            version: "1.0.0".to_string(),
+        }));
+        let concrete_id = input_graph.dag.add_node(Release::Concrete(ConcreteRelease {
+            version: "1.0.0".to_string(),
+            payload: "image:1.0.0".to_string(),
+            metadata: Default::default(),
+        }));
+        let child_id = input_graph.dag.add_node(Release::Concrete(ConcreteRelease {
+            version: "2.0.0".to_string(),
+            payload: "image:2.0.0".to_string(),
+            metadata: Default::default(),
+        }));
+        let unrelated_id = input_graph.dag.add_node(Release::Concrete(ConcreteRelease {
+            version: "3.0.0".to_string(),
+            payload: "image:3.0.0".to_string(),
+            metadata: Default::default(),
+        }));
+        let _ = unrelated_id;
+        input_graph
+            .dag
+            .add_edge(abstract_id, concrete_id, cincinnati::Empty {})
+            .unwrap();
+        input_graph
+            .dag
+            .add_edge(concrete_id, child_id, cincinnati::Empty {})
+            .unwrap();
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let mut processed_graph = run_plugin(plugin, input_graph, "1.0.0").unwrap();
+
+        assert_eq!(
+            sorted_versions(&mut processed_graph),
+            vec!["1.0.0", "1.0.0", "2.0.0"]
+        );
+    }
+
+    #[test]
+    fn handling_none_conditional_edges_does_not_panic() {
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+            (2, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let mut input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1), (1, 2)]));
+        input_graph.conditional_edges = None;
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let mut processed_graph = run_plugin(plugin, input_graph, "1.0.0").unwrap();
+
+        assert_eq!(
+            sorted_versions(&mut processed_graph),
+            vec!["1.0.0", "2.0.0"]
+        );
+    }
+
+    #[test]
+    fn no_outgoing_edges_yields_single_node_graph() {
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1)]));
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let mut processed_graph = run_plugin(plugin, input_graph, "1.0.0").unwrap();
+
+        assert_eq!(sorted_versions(&mut processed_graph), vec!["1.0.0"]);
+        assert_eq!(processed_graph.dag.edge_count(), 0);
+    }
+
+    #[test]
+    fn matches_after_arch_filter_strips_build_metadata() {
+        use crate::plugins::internal::arch_filter::ArchFilterPlugin;
+
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (
+                0,
+                [
+                    (String::from("version_suffix"), String::from("+amd64")),
+                    (String::from("test_prefix.arch"), String::from("amd64")),
+                ]
+                .iter()
+                .cloned()
+                .collect(),
+            ),
+            (
+                1,
+                [
+                    (String::from("version_suffix"), String::from("+amd64")),
+                    (String::from("test_prefix.arch"), String::from("amd64")),
+                ]
+                .iter()
+                .cloned()
+                .collect(),
+            ),
+            (
+                2,
+                [
+                    (String::from("version_suffix"), String::from("+amd64")),
+                    (String::from("test_prefix.arch"), String::from("amd64")),
+                ]
+                .iter()
+                .cloned()
+                .collect(),
+            ),
+        ]
+        .to_vec();
+        let input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1), (1, 2)]));
+
+        let runtime = init_runtime().unwrap();
+        let arch_filter = Box::new(ArchFilterPlugin {
+            key_prefix: "test_prefix".to_string(),
+            key_suffix: "arch".to_string(),
+            default_arch: "amd64".to_string(),
+        });
+        let arch_filtered = runtime
+            .block_on(
+                arch_filter.run_internal(InternalIO {
+                    graph: input_graph,
+                    parameters: [("arch", "amd64")]
+                        .iter()
+                        .map(|(k, v)| (k.to_string(), v.to_string()))
+                        .collect(),
+                }),
+            )
+            .unwrap()
+            .graph;
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let mut processed_graph = run_plugin(plugin, arch_filtered, "1.0.0").unwrap();
+
+        assert_eq!(
+            sorted_versions(&mut processed_graph),
+            vec!["1.0.0", "2.0.0"]
+        );
     }
 }
