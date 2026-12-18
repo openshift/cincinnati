@@ -19,9 +19,11 @@ pub(crate) async fn index(app_data: actix_web::web::Data<AppState>) -> HttpRespo
             }
         };
 
-    // Add mandatory parameters to the `graph` endpoint.
-    if let Some(path) = spec_object.paths.paths.get_mut("/graph") {
-        add_mandatory_params(path, &app_data.mandatory_params);
+    // Both graph routes enforce the same mandatory query parameters.
+    for graph_path in ["/graph", "/v1/graph"] {
+        if let Some(path) = spec_object.paths.paths.get_mut(graph_path) {
+            add_mandatory_params(path, &app_data.mandatory_params);
+        }
     }
 
     // Prefix all paths with `path_prefix`
@@ -51,7 +53,7 @@ fn rewrite_paths(paths: openapiv3::Paths, path_prefix: &str) -> openapiv3::Paths
     new_paths
 }
 
-// Add mandatory parameters to the `graph` endpoint.
+// Add mandatory query parameters to a graph path.
 fn add_mandatory_params(path: &mut ReferenceOr<openapiv3::PathItem>, reqs: &HashSet<String>) {
     // Template for building an `openapiv3::Parameter`, which otherwise has private fields.
     static PARAM_TEMPLATE: &str = r#"
@@ -195,13 +197,23 @@ mod tests {
 
         // parse the response and extract the required parameters
         let spec: openapiv3::OpenAPI = serde_json::from_str(&body)?;
-        let v1_graph: &openapiv3::ReferenceOr<openapiv3::PathItem> = spec
+        let graph: &openapiv3::ReferenceOr<openapiv3::PathItem> = spec
             .paths
             .paths
             .get(&format!("{}/graph", path_prefix))
             .ok_or("could not find /graph endpoint in openapi spec")?;
 
-        let v1_graph_mandatory_params_result: HashSet<String> = match v1_graph {
+        let v1_graph = spec
+            .paths
+            .paths
+            .get(&format!("{}/v1/graph", path_prefix))
+            .ok_or("could not find /v1/graph endpoint in openapi spec")?;
+        assert_eq!(
+            graph.as_item().map(|item| &item.parameters),
+            v1_graph.as_item().map(|item| &item.parameters)
+        );
+
+        let graph_mandatory_params_result: HashSet<String> = match graph {
             ReferenceOr::Item(item) => item
                 .parameters
                 .iter()
@@ -221,7 +233,7 @@ mod tests {
             _ => return Err("reference manipulation for paths not allowed".into()),
         };
 
-        assert_eq!(mandatory_params, v1_graph_mandatory_params_result,);
+        assert_eq!(mandatory_params, graph_mandatory_params_result,);
 
         Ok(())
     }
