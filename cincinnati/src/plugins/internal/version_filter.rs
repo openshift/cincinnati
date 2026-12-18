@@ -101,6 +101,9 @@ impl InternalPlugin for VersionFilterPlugin {
             );
             let all: Vec<(cincinnati::ReleaseId, String)> = graph.find_by_fn_mut(|_| true);
             let removed = delete_releases(&mut graph, all);
+            // Guarantee the all-empty contract even if conditional edges in the
+            // input graph reference versions that exist as no node.
+            graph.conditional_edges = graph.conditional_edges.map(|_| Vec::new());
             trace!("removed {} releases", removed);
             return Ok(InternalIO {
                 graph,
@@ -312,6 +315,36 @@ mod tests {
             .find(|f| f.get_name() == "version_filter_not_found_total")
             .expect("not-found counter not registered");
         assert_eq!(family.get_metric()[0].get_counter().get_value(), 1.0);
+    }
+
+    #[test]
+    fn unknown_version_empties_conditional_edges_even_with_phantom_endpoints() {
+        use crate::conditional_edges::{ConditionalEdge, ConditionalUpdateEdge};
+
+        // The input graph carries conditional edges referencing versions that
+        // exist as no node. The all-empty contract of the not-found path must
+        // hold regardless: conditionalEdges must come back empty too.
+        let mut input_graph = cincinnati::Graph::default();
+        input_graph.conditional_edges = Some(vec![ConditionalEdge {
+            edge_regex: ConditionalUpdateEdge::default(),
+            edges: vec![
+                ConditionalUpdateEdge {
+                    from: "1.0.0".to_string(),
+                    to: "2.0.0".to_string(),
+                },
+                ConditionalUpdateEdge {
+                    from: "3.0.0".to_string(),
+                    to: "4.0.0".to_string(),
+                },
+            ],
+            risks: vec![],
+        }]);
+
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let processed_graph = run_plugin(plugin, input_graph, "9.9.9").unwrap();
+
+        assert_eq!(processed_graph.releases_count(), 0);
+        assert!(matches!(&processed_graph.conditional_edges, Some(ce) if ce.is_empty()));
     }
 
     #[test]
