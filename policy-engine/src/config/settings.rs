@@ -160,6 +160,31 @@ impl AppSettings {
                     cincinnati::plugins::internal::arch_filter::DEFAULT_DEFAULT_ARCH_THRESHOLD_VERSION
                 )
             )?,
+            plugin_config!(("name", VersionFilterPlugin::PLUGIN_NAME))?,
         ])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cincinnati::plugins::Plugin;
+
+    #[test]
+    fn default_pipeline_runs_version_filter_last() {
+        let settings = AppSettings::default();
+        let plugins = settings
+            .validate_and_build_plugins(None)
+            .expect("default plugins build");
+        let names: Vec<&'static str> = plugins.iter().map(|p| p.get_name()).collect();
+        assert_eq!(
+            names,
+            vec![
+                "cincinnati-graph-fetch",
+                "channel-filter",
+                "arch-filter",
+                "version-filter",
+            ]
+        );
     }
 }
