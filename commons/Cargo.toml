@@ -20,9 +20,10 @@ url = "^2.5"
 futures = "^0.3"
 flate2 = "^1.0.34"
 reqwest = "^0.12"
-tar = "^0.4.40"
+tar = "^0.4.47"
 actix-service = "^2.0.2"
 hamcrest2 = "0.3.0"
 
 [dev-dependencies]
 memchr = "^2.8"
+tempfile = "^3.8.0"
