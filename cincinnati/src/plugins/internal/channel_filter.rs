@@ -44,22 +44,13 @@ impl ChannelFilterPlugin {
     }
 
     /// Takes a HashSet of release names and removes the corresponding conditional edges
-    /// containing the releases.  
+    /// containing the releases.
     pub fn remove_conditional_edges(
         &self,
         ce: &mut Vec<cincinnati::ConditionalEdge>,
         releases: HashSet<String>,
     ) -> Fallible<i32> {
-        let mut edges_removed: usize = 0;
-        ce.iter_mut()
-            .for_each(|ce: &mut cincinnati::ConditionalEdge| {
-                let total_edges = ce.edges.len();
-                ce.edges
-                    .retain(|e| !releases.contains(&e.from) && !releases.contains(&e.to));
-                edges_removed += total_edges - ce.edges.len();
-            });
-        ce.retain(|ce| !ce.edges.is_empty());
-        Ok(edges_removed as i32)
+        Ok(crate::conditional_edges::remove_versions_from_conditional_edges(ce, &releases) as i32)
     }
 }
 
