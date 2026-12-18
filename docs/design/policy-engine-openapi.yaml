@@ -22,7 +22,11 @@ paths:
           default: amd64
       - in: query
         name: version
-        description: The current version of the cluster.
+        description: >-
+          The current version of the cluster. When provided, the returned graph is trimmed to
+          the requested release and its direct update candidates: its DAG children and the
+          targets of conditional edges originating from it. This is a one-hop view; it is not
+          sufficient for computing update paths between arbitrary releases.
         schema:
           "$ref": "#/components/schemas/Version"
       - in: query
