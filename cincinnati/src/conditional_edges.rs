@@ -88,8 +88,14 @@ mod tests {
         let mut ce = vec![ConditionalEdge {
             edge_regex: ConditionalUpdateEdge::default(),
             edges: vec![
-                ConditionalUpdateEdge { from: "4.15.4".into(), to: "4.15.5".into() },
-                ConditionalUpdateEdge { from: "4.15.5".into(), to: "4.15.6".into() },
+                ConditionalUpdateEdge {
+                    from: "4.15.4".into(),
+                    to: "4.15.5".into(),
+                },
+                ConditionalUpdateEdge {
+                    from: "4.15.5".into(),
+                    to: "4.15.6".into(),
+                },
             ],
             risks: vec![],
         }];
