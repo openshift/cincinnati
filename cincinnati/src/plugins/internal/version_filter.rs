@@ -15,18 +15,7 @@ use self::cincinnati::plugins::prelude::*;
 use self::cincinnati::plugins::prelude_plugin_impl::*;
 
 use commons::GraphError;
-use lazy_static::lazy_static;
 use prometheus::Counter;
-
-/// Regex for version parameter validation. The version must be in the
-/// post-`arch-filter` form (no build metadata suffix).
-static VERSION_VALIDATION_REGEX_STR: &str =
-    r"^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$";
-
-lazy_static! {
-    static ref VERSION_VALIDATION_REGEX_RE: regex::Regex =
-        regex::Regex::new(VERSION_VALIDATION_REGEX_STR).expect("could not create regex");
-}
 
 #[derive(CustomDebug, Clone)]
 pub struct VersionFilterPlugin {
@@ -81,13 +70,11 @@ impl InternalPlugin for VersionFilterPlugin {
             None => return Ok(internal_io),
         };
 
-        if !VERSION_VALIDATION_REGEX_RE.is_match(&version) {
-            return Err(GraphError::InvalidParams(format!(
-                "version '{}' does not match regex '{}'",
-                version, VERSION_VALIDATION_REGEX_STR
-            ))
-            .into());
-        }
+        // Accept any semver.org-valid string; build metadata (e.g. "+s390x", sent by
+        // single-arch CVO clients) is tolerated and stripped before matching, mirroring
+        // arch-filter's suffix stripping. Prereleases are part of release identity and
+        // are kept.
+        let version = parse_version(&version)?;
 
         let mut graph = internal_io.graph;
 
@@ -156,6 +143,24 @@ impl InternalPlugin for VersionFilterPlugin {
     }
 }
 
+/// Parses a semver.org-valid version parameter. Build metadata is stripped
+/// (mirroring arch-filter) and prereleases are preserved. The normalized form
+/// is what gets exact-matched against graph releases.
+fn parse_version(version: &str) -> Fallible<String> {
+    semver::Version::parse(version)
+        .map(|mut parsed| {
+            parsed.build.clear();
+            parsed.to_string()
+        })
+        .map_err(|_| {
+            GraphError::InvalidParams(format!(
+                "version '{}' is not valid semver (see https://semver.org/)",
+                version
+            ))
+            .into()
+        })
+}
+
 /// Removes the given releases from the graph and prunes conditional edges
 /// referencing the removed versions. Returns the number of removed releases.
 fn delete_releases(
@@ -206,7 +211,15 @@ mod tests {
     fn garbage_version_params_are_invalid_params() {
         let runtime = init_runtime().unwrap();
 
-        for bad in ["", "foo", "4.15", "4.15.5+amd64", "4.15.x", "4,15,5"] {
+        for bad in [
+            "",
+            "foo",
+            "4.15",
+            "4.15.x",
+            "4,15,5",
+            "00.1.2",
+            "4.15.5+build+meta",
+        ] {
             let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
             let future_processed_graph = plugin.run_internal(InternalIO {
                 graph: Default::default(),
@@ -219,7 +232,7 @@ mod tests {
             let result = runtime.block_on(future_processed_graph);
             let err = format!("{}", result.err().expect("expected an error"));
             assert!(
-                err.contains("does not match regex"),
+                err.contains("is not valid semver"),
                 "unexpected error for '{}': {}",
                 bad,
                 err
@@ -231,7 +244,13 @@ mod tests {
     fn valid_version_params_pass_validation() {
         let runtime = init_runtime().unwrap();
 
-        for good in ["4.15.5", "4.15.5-rc.0", "4.15.0-0.nightly-2026-12-17"] {
+        for good in [
+            "4.15.5",
+            "4.15.5-rc.0",
+            "4.15.0-0.nightly-2026-12-17",
+            "4.15.5+amd64",
+            "4.15.5+s390x",
+        ] {
             let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
             let input_graph = cincinnati::Graph::default();
             let future_processed_graph = plugin.run_internal(InternalIO {
@@ -359,6 +378,27 @@ mod tests {
 
         let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
         let mut processed_graph = run_plugin(plugin, input_graph, "1.0.0").unwrap();
+
+        assert_eq!(
+            sorted_versions(&mut processed_graph),
+            vec!["1.0.0", "2.0.0"]
+        );
+        assert_eq!(processed_graph.dag.edge_count(), 1);
+    }
+
+    #[test]
+    fn build_metadata_is_stripped_before_matching() {
+        let metadata: Vec<(usize, MapImpl<String, String>)> = [
+            (0, [].iter().cloned().collect()),
+            (1, [].iter().cloned().collect()),
+            (2, [].iter().cloned().collect()),
+        ]
+        .to_vec();
+        let input_graph = generate_custom_graph("image", metadata, Some(vec![(0, 1), (1, 2)]));
+
+        // A CVO on a single-arch shard sends the suffixed form; the graph (post-arch-filter) is stripped.
+        let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
+        let mut processed_graph = run_plugin(plugin, input_graph, "1.0.0+s390x").unwrap();
 
         assert_eq!(
             sorted_versions(&mut processed_graph),

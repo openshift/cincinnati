@@ -194,7 +194,7 @@ Both plugins produce the same output format and are processed by the `openshift-
 
 **12. version-filter** (`cincinnati/src/plugins/internal/version_filter.rs`)
 - **Purpose**: Trims the graph to the release identified by the optional `version` query parameter and its direct (one-hop) update candidates
-- **How it works**: If `version` is present, keeps the requested release, its DAG children, and the targets of conditional edges originating from it; everything else is removed and conditional edges referencing removed releases are pruned. An unknown (but well-formed) version yields an emptied 200 graph and increments `version_filter_not_found_total`; a malformed version yields a 400 `InvalidParams`. Absent `version` passes the graph through unchanged
+- **How it works**: If `version` is present, keeps the requested release, its DAG children, and the targets of conditional edges originating from it; everything else is removed and conditional edges referencing removed releases are pruned. An unknown (but well-formed) version yields an emptied 200 graph and increments `version_filter_not_found_total`; a non-semver value yields a 400 `InvalidParams` (any semver.org-valid string is accepted, including build metadata like `+s390x`, which is stripped before matching). Absent `version` passes the graph through unchanged
 - **Ordering**: Must run after `arch-filter` (exact match requires suffix-stripped versions); runs last in the built-in default pipeline
 - **Use case**: Serves a cluster's immediate update candidates without shipping the full channel graph; CVO already sends `version` on every update poll
 
