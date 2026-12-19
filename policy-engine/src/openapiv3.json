@@ -27,6 +27,14 @@
                     "description": "The current version of the cluster.",
                     "schema": {
                         "$ref": "#/components/schemas/Version"
+                    },
+                    "examples": {
+                        "stable": {
+                            "value": "4.16.3"
+                        },
+                        "prerelease": {
+                            "value": "4.16.0-ec.0"
+                        }
                     }
                 },
                 {
@@ -118,6 +126,14 @@
                     "description": "The current version of the cluster.",
                     "schema": {
                         "$ref": "#/components/schemas/Version"
+                    },
+                    "examples": {
+                        "stable": {
+                            "value": "4.16.3"
+                        },
+                        "prerelease": {
+                            "value": "4.16.0-ec.0"
+                        }
                     }
                 },
                 {
@@ -197,8 +213,8 @@
         "schemas": {
             "Version": {
                 "type": "string",
-                "description": "The version of an OpenShift release",
-                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+                "description": "The version of an OpenShift release with an optional prerelease suffix.",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$",
                 "example": "4.16.3"
             },
             "Graph": {
@@ -260,10 +276,12 @@
             },
             "Edge": {
                 "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
                 "items": {
                     "type": "integer",
                     "format": "int32",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 2147483647
                 }
             },
