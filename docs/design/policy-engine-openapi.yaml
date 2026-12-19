@@ -23,13 +23,13 @@ paths:
       - in: query
         name: version
         description: >-
-          The current version of the cluster, as any semver.org-valid string. Build metadata is accepted
-          and ignored (e.g. "4.15.5+s390x", as sent by single-arch CVO clients; the value is matched
-          after stripping build metadata, i.e. in post-arch-filter form). Malformed values are rejected
-          with HTTP 400. When provided, the returned graph is trimmed to the requested release and its
-          direct update candidates: its DAG children and the targets of conditional edges originating from
-          it. This is a one-hop view; it is not sufficient for computing update paths between arbitrary
-          releases.
+          The current version of the cluster, as any semver.org-valid string. Build metadata (e.g.
+          "+s390x", as sent by single-arch CVO clients) is accepted and stripped before matching, i.e.
+          the value is matched in post-arch-filter form; it does not affect which releases are matched.
+          Malformed values are rejected with HTTP 400. When provided, the returned graph is trimmed to
+          the requested release and its direct update candidates: its DAG children and the targets of
+          conditional edges originating from it. This is a one-hop view; it is not sufficient for
+          computing update paths between arbitrary releases.
         schema:
           "$ref": "#/components/schemas/Version"
       - in: query
