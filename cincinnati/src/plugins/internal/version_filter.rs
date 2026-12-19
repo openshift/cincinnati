@@ -241,30 +241,18 @@ mod tests {
     }
 
     #[test]
-    fn valid_version_params_pass_validation() {
-        let runtime = init_runtime().unwrap();
-
-        for good in [
-            "4.15.5",
-            "4.15.5-rc.0",
-            "4.15.0-0.nightly-2026-12-17",
-            "4.15.5+amd64",
-            "4.15.5+s390x",
-        ] {
-            let plugin = Box::new(VersionFilterPlugin::try_new(None).unwrap());
-            let input_graph = cincinnati::Graph::default();
-            let future_processed_graph = plugin.run_internal(InternalIO {
-                graph: input_graph.clone(),
-                parameters: [("version", good)]
-                    .iter()
-                    .map(|(k, v)| (k.to_string(), v.to_string()))
-                    .collect(),
-            });
-
-            let result = runtime.block_on(future_processed_graph);
-            assert!(result.is_ok(), "expected Ok for version '{}'", good);
-            assert_eq!(result.unwrap().graph, input_graph);
-        }
+    fn parse_version_accepts_semver_and_strips_build_metadata() {
+        // The helper is the contract the plugin rests on; pin it directly.
+        assert_eq!(parse_version("4.15.5").unwrap(), "4.15.5");
+        assert_eq!(parse_version("4.15.5-rc.0").unwrap(), "4.15.5-rc.0");
+        assert_eq!(
+            parse_version("4.15.0-0.nightly-2026-12-17").unwrap(),
+            "4.15.0-0.nightly-2026-12-17"
+        );
+        assert_eq!(parse_version("4.15.5+s390x").unwrap(), "4.15.5");
+        assert_eq!(parse_version("4.15.5+amd64").unwrap(), "4.15.5");
+        assert!(parse_version("4.15").is_err());
+        assert!(parse_version("bogus").is_err());
     }
 
     fn sorted_versions(graph: &mut cincinnati::Graph) -> Vec<String> {
