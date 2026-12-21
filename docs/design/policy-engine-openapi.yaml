@@ -1,4 +1,14 @@
 ---
+# This file is the base OpenAPI specification for the OpenShift Cincinnati Policy Engine.
+# The `just generate_openapi` recipe uses yq to convert it to
+# `policy-engine/src/openapiv3.json`. The handler in `policy-engine/src/openapi.rs`
+# loads the embedded JSON at runtime and
+# * appends each name from `service.mandatory_client_parameters` as a required
+#   string query parameter on /graph and /v1/graph.
+# * applies the configured path prefix, for example, /api/upgrades_info, to every path in the specification.
+#
+# `policy-engine` serves the same specification at /openapi and /v1/openapi
+# under the above configured path prefix.
 openapi: 3.0.3
 info:
   version: 0.0.0
