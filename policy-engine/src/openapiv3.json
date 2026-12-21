@@ -64,6 +64,24 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/GraphError"
+                                },
+                                "examples": {
+                                    "missingParams": {
+                                        "summary": "Mandatory client parameter missing",
+                                        "description": "The channel parameter is required but was not provided.",
+                                        "value": {
+                                            "kind": "missing_params",
+                                            "value": "mandatory client parameters missing: channel"
+                                        }
+                                    },
+                                    "invalidParams": {
+                                        "summary": "Invalid query parameter value",
+                                        "description": "The version parameter is not a valid semver string.",
+                                        "value": {
+                                            "kind": "invalid_params",
+                                            "value": "invalid client parameters: version 'bogus' is not valid semver (see https://semver.org/)"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -155,6 +173,24 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/GraphError"
+                                },
+                                "examples": {
+                                    "missingParams": {
+                                        "summary": "Mandatory client parameter missing",
+                                        "description": "The channel parameter is required but was not provided.",
+                                        "value": {
+                                            "kind": "missing_params",
+                                            "value": "mandatory client parameters missing: channel"
+                                        }
+                                    },
+                                    "invalidParams": {
+                                        "summary": "Invalid query parameter value",
+                                        "description": "The version parameter is not a valid semver string.",
+                                        "value": {
+                                            "kind": "invalid_params",
+                                            "value": "invalid client parameters: version 'bogus' is not valid semver (see https://semver.org/)"
+                                        }
+                                    }
                                 }
                             }
                         }
