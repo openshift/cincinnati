@@ -65,7 +65,6 @@ cast5 0.11.1 https://static.crates.io/crates/cast5/0.11.1/download
 cc 1.2.17 https://static.crates.io/crates/cc/1.2.17/download
 cfb-mode 0.8.2 https://static.crates.io/crates/cfb-mode/0.8.2/download
 cfg-if 1.0.0 https://static.crates.io/crates/cfg-if/1.0.0/download
-cfg_aliases 0.2.1 https://static.crates.io/crates/cfg_aliases/0.2.1/download
 chrono 0.4.40 https://static.crates.io/crates/chrono/0.4.40/download
 cipher 0.4.4 https://static.crates.io/crates/cipher/0.4.4/download
 clap 2.34.0 https://static.crates.io/crates/clap/2.34.0/download
@@ -75,7 +74,6 @@ const-oid 0.9.6 https://static.crates.io/crates/const-oid/0.9.6/download
 convert_case 0.4.0 https://static.crates.io/crates/convert_case/0.4.0/download
 cookie 0.16.2 https://static.crates.io/crates/cookie/0.16.2/download
 core-foundation 0.9.4 https://static.crates.io/crates/core-foundation/0.9.4/download
-core-foundation 0.10.0 https://static.crates.io/crates/core-foundation/0.10.0/download
 core-foundation-sys 0.8.7 https://static.crates.io/crates/core-foundation-sys/0.8.7/download
 cpufeatures 0.2.17 https://static.crates.io/crates/cpufeatures/0.2.17/download
 crc24 0.1.6 https://static.crates.io/crates/crc24/0.1.6/download
@@ -291,9 +289,6 @@ protobuf 2.28.0 https://static.crates.io/crates/protobuf/2.28.0/download
 protobuf-codegen 2.28.0 https://static.crates.io/crates/protobuf-codegen/2.28.0/download
 protoc 2.28.0 https://static.crates.io/crates/protoc/2.28.0/download
 protoc-rust 2.28.0 https://static.crates.io/crates/protoc-rust/2.28.0/download
-quinn 0.11.7 https://static.crates.io/crates/quinn/0.11.7/download
-quinn-proto 0.11.10 https://static.crates.io/crates/quinn-proto/0.11.10/download
-quinn-udp 0.5.11 https://static.crates.io/crates/quinn-udp/0.5.11/download
 quote 1.0.40 https://static.crates.io/crates/quote/1.0.40/download
 r-efi 5.2.0 https://static.crates.io/crates/r-efi/5.2.0/download
 rand 0.8.5 https://static.crates.io/crates/rand/0.8.5/download
@@ -315,12 +310,10 @@ ripemd 0.1.3 https://static.crates.io/crates/ripemd/0.1.3/download
 rle-decode-fast 1.0.3 https://static.crates.io/crates/rle-decode-fast/1.0.3/download
 rsa 0.9.8 https://static.crates.io/crates/rsa/0.9.8/download
 rustc-demangle 0.1.24 https://static.crates.io/crates/rustc-demangle/0.1.24/download
-rustc-hash 2.1.1 https://static.crates.io/crates/rustc-hash/2.1.1/download
 rustc_version 0.4.1 https://static.crates.io/crates/rustc_version/0.4.1/download
 rustix 0.38.44 https://static.crates.io/crates/rustix/0.38.44/download
 rustix 1.0.3 https://static.crates.io/crates/rustix/1.0.3/download
 rustls 0.23.25 https://static.crates.io/crates/rustls/0.23.25/download
-rustls-native-certs 0.8.1 https://static.crates.io/crates/rustls-native-certs/0.8.1/download
 rustls-pemfile 2.2.0 https://static.crates.io/crates/rustls-pemfile/2.2.0/download
 rustls-pki-types 1.11.0 https://static.crates.io/crates/rustls-pki-types/1.11.0/download
 rustls-webpki 0.103.1 https://static.crates.io/crates/rustls-webpki/0.103.1/download
@@ -331,7 +324,6 @@ schannel 0.1.27 https://static.crates.io/crates/schannel/0.1.27/download
 scopeguard 1.2.0 https://static.crates.io/crates/scopeguard/1.2.0/download
 sec1 0.7.3 https://static.crates.io/crates/sec1/0.7.3/download
 security-framework 2.11.1 https://static.crates.io/crates/security-framework/2.11.1/download
-security-framework 3.2.0 https://static.crates.io/crates/security-framework/3.2.0/download
 security-framework-sys 2.14.0 https://static.crates.io/crates/security-framework-sys/2.14.0/download
 semver 0.11.0 https://static.crates.io/crates/semver/0.11.0/download
 semver 1.0.26 https://static.crates.io/crates/semver/1.0.26/download
@@ -391,8 +383,6 @@ time 0.3.41 https://static.crates.io/crates/time/0.3.41/download
 time-core 0.1.4 https://static.crates.io/crates/time-core/0.1.4/download
 time-macros 0.2.22 https://static.crates.io/crates/time-macros/0.2.22/download
 tinystr 0.7.6 https://static.crates.io/crates/tinystr/0.7.6/download
-tinyvec 1.9.0 https://static.crates.io/crates/tinyvec/1.9.0/download
-tinyvec_macros 0.1.1 https://static.crates.io/crates/tinyvec_macros/0.1.1/download
 tokio 1.44.1 https://static.crates.io/crates/tokio/1.44.1/download
 tokio-macros 2.5.0 https://static.crates.io/crates/tokio-macros/2.5.0/download
 tokio-native-tls 0.3.1 https://static.crates.io/crates/tokio-native-tls/0.3.1/download
@@ -439,7 +429,6 @@ wasm-bindgen-macro-support 0.2.100 https://static.crates.io/crates/wasm-bindgen-
 wasm-bindgen-shared 0.2.100 https://static.crates.io/crates/wasm-bindgen-shared/0.2.100/download
 wasm-streams 0.4.2 https://static.crates.io/crates/wasm-streams/0.4.2/download
 web-sys 0.3.77 https://static.crates.io/crates/web-sys/0.3.77/download
-web-time 1.1.0 https://static.crates.io/crates/web-time/1.1.0/download
 which 4.4.2 https://static.crates.io/crates/which/4.4.2/download
 winapi 0.3.9 https://static.crates.io/crates/winapi/0.3.9/download
 winapi-i686-pc-windows-gnu 0.4.0 https://static.crates.io/crates/winapi-i686-pc-windows-gnu/0.4.0/download

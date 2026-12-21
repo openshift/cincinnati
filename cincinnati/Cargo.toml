@@ -17,7 +17,7 @@ prometheus = "0.13"
 protobuf = "2.20.0"
 quay = { path = "../quay" }
 regex = "^1.11.1"
-reqwest = { version = "^0.12", features = ["gzip", "rustls-tls-native-roots", "native-tls"] }
+reqwest = { version = "^0.12", features = ["gzip", "native-tls"] }
 serde = "1.0.189"
 serde_derive = "1.0.70"
 serde_json = "^1.0.109"
