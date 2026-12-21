@@ -24,9 +24,17 @@
                 {
                     "in": "query",
                     "name": "version",
-                    "description": "The current version of the cluster.",
+                    "description": "The current version of the cluster, as any semver.org-valid string.",
                     "schema": {
                         "$ref": "#/components/schemas/Version"
+                    },
+                    "examples": {
+                        "stable": {
+                            "value": "4.16.3"
+                        },
+                        "prerelease": {
+                            "value": "4.16.0-ec.0"
+                        }
                     }
                 },
                 {
@@ -115,9 +123,17 @@
                 {
                     "in": "query",
                     "name": "version",
-                    "description": "The current version of the cluster.",
+                    "description": "The current version of the cluster, as any semver.org-valid string.",
                     "schema": {
                         "$ref": "#/components/schemas/Version"
+                    },
+                    "examples": {
+                        "stable": {
+                            "value": "4.16.3"
+                        },
+                        "prerelease": {
+                            "value": "4.16.0-ec.0"
+                        }
                     }
                 },
                 {
@@ -197,8 +213,8 @@
         "schemas": {
             "Version": {
                 "type": "string",
-                "description": "The version of an OpenShift release",
-                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+                "description": "The version of an OpenShift release with an optional prerelease and/or build metadata suffix.",
+                "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+(?:[0-9A-Za-z-]+)(?:\\.(?:[0-9A-Za-z-]+))*)?$",
                 "example": "4.16.3"
             },
             "Graph": {
@@ -245,7 +261,7 @@
                 ],
                 "properties": {
                     "version": {
-                        "type": "string"
+                        "$ref": "#/components/schemas/Version"
                     },
                     "payload": {
                         "type": "string"
@@ -260,10 +276,12 @@
             },
             "Edge": {
                 "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
                 "items": {
                     "type": "integer",
                     "format": "int32",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 2147483647
                 }
             },
