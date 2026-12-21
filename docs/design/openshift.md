@@ -101,7 +101,7 @@ HTTP GET requests to `/graph` are used to fetch updates from the policy engine w
 |   Key   | Optional | Description                                                                                                                                             |
 |:-------:|:--------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------|
 | arch    | optional | [the architecture identifier][image-config-properties] for the currently installed cluster, or `multi` for payloads that support heterogeneous clusters |
-| version | optional | the version number of the currently installed cluster                                                                                                   |
+| version | optional | the version of the currently installed cluster (a semver string, e.g. `4.15.5` or `4.15.5-rc.0`)                                                        |
 | channel | required | the name of the channel to which this cluster is subscribed                                                                                             |
 |   id    | optional | the unique identifier (UUID v4) of the cluster                                                                                                          |
 
