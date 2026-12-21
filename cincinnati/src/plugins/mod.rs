@@ -43,6 +43,7 @@ pub mod prelude {
     pub use plugins::internal::release_scrape_dockerv2::{
         ReleaseScrapeDockerv2Plugin, ReleaseScrapeDockerv2Settings,
     };
+    pub use plugins::internal::version_filter::VersionFilterPlugin;
 
     pub use std::iter::FromIterator;
 

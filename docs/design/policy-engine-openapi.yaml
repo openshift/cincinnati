@@ -22,7 +22,13 @@ paths:
           default: amd64
       - in: query
         name: version
-        description: The current version of the cluster.
+        description: >-
+          The current version of the cluster, as any semver.org-valid string. Build metadata in the
+          version parameter is accepted and ignored — the response for "1.0.0-alpha+001" is the same
+          as for "1.0.0-alpha". Malformed values are rejected with HTTP 400. When provided, the
+          returned graph is trimmed to the requested release and its direct update candidates: its
+          DAG children and the targets of conditional edges originating from it. This is a one-hop
+          view; it is not sufficient for computing update paths between arbitrary releases.
         schema:
           "$ref": "#/components/schemas/Version"
       - in: query
@@ -44,20 +50,36 @@ paths:
             application/vnd.redhat.cincinnati.v1+json:
               schema:
                 "$ref": "#/components/schemas/Graph"
-        '400': &err400
+        '400':
           description: Bad client request
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/GraphError"
-        '406':
-          <<: *err400
+              examples:
+                missingParams:
+                  summary: Mandatory client parameter missing
+                  description: The channel parameter is required but was not provided.
+                  value:
+                    kind: missing_params
+                    value: "mandatory client parameters missing: channel"
+                invalidParams:
+                  summary: Invalid query parameter value
+                  description: The version parameter is not a valid semver string.
+                  value:
+                    kind: invalid_params
+                    value: "invalid client parameters: version 'bogus' is not valid semver (see https://semver.org/)"
+        '406': &graphError
           description: Invalid Content-Type
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/GraphError"
         '500':
-          <<: *err400
+          <<: *graphError
           description: Internal error
         default:
-          <<: *err400
+          <<: *graphError
           description: Generic graph error
   "/v1/graph":
     parameters: *parameters
