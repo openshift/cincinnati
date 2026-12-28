@@ -1706,6 +1706,7 @@ dependencies = [
  "futures",
  "itertools",
  "lazy_static",
+ "libc",
  "log",
  "memchr",
  "parking_lot",

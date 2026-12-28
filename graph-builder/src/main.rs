@@ -19,12 +19,65 @@ use commons::prelude_errors::*;
 use commons::tracing::init_tracer;
 use futures::future;
 use graph_builder::{self, config, graph, status};
-use log::info;
+use log::{info, warn};
 use parking_lot::RwLock;
 use std::collections::HashSet;
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
+
+/// Raise the process soft open-files limit up to the hard limit.
+///
+/// Fresh OpenShift 4.21+ installs leave containers with soft nofile=1024 and
+/// hard nofile=524288. graph-builder opens many FDs while scraping releases and
+/// serving actix workers; without raising the soft limit it panics with
+/// "Too many open files" (OCPBUGS-147404). Raising soft to hard is allowed
+/// without privileges and matches the platform guidance for workloads.
+fn raise_nofile_soft_limit() {
+    #[cfg(unix)]
+    {
+        let mut lim = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        // SAFETY: lim is a valid rlimit buffer for getrlimit/setrlimit.
+        let get_rc = unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut lim) };
+        if get_rc != 0 {
+            warn!(
+                "failed to get RLIMIT_NOFILE: {}",
+                std::io::Error::last_os_error()
+            );
+            return;
+        }
+
+        if lim.rlim_cur >= lim.rlim_max {
+            info!(
+                "RLIMIT_NOFILE soft limit already at hard limit ({})",
+                lim.rlim_max
+            );
+            return;
+        }
+
+        let previous_soft = lim.rlim_cur;
+        lim.rlim_cur = lim.rlim_max;
+        // SAFETY: lim was populated by getrlimit; setting soft <= hard is valid.
+        let set_rc = unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &lim) };
+        if set_rc != 0 {
+            warn!(
+                "failed to raise RLIMIT_NOFILE soft limit from {} to {}: {}",
+                previous_soft,
+                lim.rlim_max,
+                std::io::Error::last_os_error()
+            );
+            return;
+        }
+
+        info!(
+            "raised RLIMIT_NOFILE soft limit from {} to {}",
+            previous_soft, lim.rlim_max
+        );
+    }
+}
 
 #[actix_web::main]
 async fn main() -> Result<(), Error> {
@@ -33,6 +86,7 @@ async fn main() -> Result<(), Error> {
         .filter(Some(module_path!()), settings.verbosity)
         .filter(Some("cincinnati"), settings.verbosity)
         .init();
+    raise_nofile_soft_limit();
     info!("application settings:\n{:#?}", settings);
 
     let registry: prometheus::Registry =
